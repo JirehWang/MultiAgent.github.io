@@ -19,7 +19,7 @@ git pull --ff-only
 powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 
 $repoRoot = (Resolve-Path .).Path
-$skillSource = Join-Path $repoRoot '.codex\skills'
+$skillSource = Join-Path $repoRoot '.codex/skills'
 $skillTarget = Join-Path $env:USERPROFILE '.gemini\config\skills'
 
 New-Item -ItemType Directory -Force -Path $skillTarget | Out-Null

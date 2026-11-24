@@ -46,7 +46,7 @@ Check:
 - claims not supported by code
 - missing verification
 
-Inspect the parent and child packets, inherited contract, and changed files or diff. Do not trust the implementer report without checking the code or diff. This is advisory review only; leave the final `pass`, `retry`, or `rollback` decision to the independent acceptance process or assigned qualified reviewer.
+Inspect the parent and child packets, inherited contract, and changed files or diff. Do not trust the implementer report without checking the code or diff. This is advisory review only; leave the final `pass`, `retry`, or `rollback` decision to the single assigned acceptance owner named in the dispatch contract.
 
 Return:
 
@@ -58,5 +58,5 @@ Advisory recommendation (not the final acceptance decision):
 - [accept|review|retry|escalate]
 
 Acceptance decision ownership:
-- Final `pass`/`retry`/`rollback` decision: independent acceptance process
+- Final `pass`/`retry`/`rollback` decision: assigned acceptance owner named in the dispatch contract
 ```

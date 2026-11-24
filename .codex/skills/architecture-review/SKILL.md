@@ -53,9 +53,9 @@ Goldfish 是既有 focused/full architecture grill 的獨立審查執行方式�
 
 ## Jev 與紀錄規則
 
-- 完成本機程式庫證據檢查後，若 grill 有 2–3 個具體、可行且可公平比較的選項，且專案資料政策明確允許外部評估，審查流程應依全域 `skill_overlay_catalog.architecture-review.scorer_cli` 路徑自動呼叫 Jev CLI 一次。以 stdin 傳入符合評分介面的最小化摘要；不得傳原始碼、diff、密鑰、客戶資料、完整對話或本機路徑。只有完成實際清理後才將 `sanitized` 設為 true；資料政策未知時視同不允許。
-- 少於兩個合格選項時不呼叫並標示 `ineligible`；資料政策不允許或未確認時標示 `blocked_by_policy`。缺少 Jev 憑證、網路不可用或回應無效時，分數標示為「無法取得」；不得挪用 Jev 路由信心或捏造分數。Jev 結果只是參考，不核准設計，也不取代使用者決策。
-- 若本機環境沒有 `TYPESAFE_API_KEY` 或不能連線，CLI 會回傳 `unavailable`；繼續本機審查，不重試，也不阻擋實作流程。
+- 完成本機證據檢查後，若 grill 有 2–3 個具體可行選項且專案資料政策允許外部評估，只有在 overlay catalog 明確提供可用的 scorer_cli 時才呼叫一次。此 repository 未內附 Jev CLI；未設定時標示為「無法取得」並繼續本機審查。不得傳原始碼、diff、密鑰、客戶資料或完整對話。
+- 少於兩個合格選項時標示 `ineligible`；資料政策不允許或未確認時標示 `blocked_by_policy`。CLI 未配置、憑證或網路不可用、回應無效時，分數標示為「無法取得」；不得挪用 Jev 路由信心或捏造 Jev 分數。
+- 若沒有 `TYPESAFE_API_KEY`、沒有設定主機提供的 CLI 或不能連線，標示 `unavailable`；繼續本機審查，不重試，也不阻擋實作流程。
 - 預設將本次審查紀錄留在目前工作／任務產物，不自動將生成文件寫入專案。只有長期架構決策且專案已有 ADR 慣例時，才依該慣例新增 ADR。
 - 本入口透過 `using-superpowers` 的 `required_skill_overlays` 自動套用於實質程式碼變更與 diff 審查；自動分流屬於 agent 工作流，不等同 CI／GitHub PR 強制檢查。決策與條件紀錄目前仍保留在當前任務，未自動寫入專案或中央資料庫。
 

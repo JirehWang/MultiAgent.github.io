@@ -43,7 +43,7 @@ Focus on:
 - excessive complexity
 - maintainability problems with real impact
 
-Do not spend time on style unless it affects correctness or maintainability. Inspect the parent and child packets, inherited contract, and changed files or diff. This is advisory review only; leave the final `pass`, `retry`, or `rollback` decision to the independent acceptance process or assigned qualified reviewer.
+Do not spend time on style unless it affects correctness or maintainability. Inspect the parent and child packets, inherited contract, and changed files or diff. This is advisory review only; leave the final `pass`, `retry`, or `rollback` decision to the single assigned acceptance owner named in the dispatch contract.
 
 Return findings first:
 
@@ -58,5 +58,5 @@ Advisory recommendation (not the final acceptance decision):
 - [accept|review|retry|escalate]
 
 Acceptance decision ownership:
-- Final `pass`/`retry`/`rollback` decision: independent acceptance process
+- Final `pass`/`retry`/`rollback` decision: assigned acceptance owner named in the dispatch contract
 ```

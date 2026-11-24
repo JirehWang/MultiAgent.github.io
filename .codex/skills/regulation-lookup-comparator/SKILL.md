@@ -73,7 +73,13 @@ Use this skill when the task is to:
 
 ## Required Output Format
 
-Unless the user explicitly requests another format, use a user-provided workbook template when one is supplied. Otherwise, follow the portable workbook structure in [`references/output-standard.md`](references/output-standard.md) and create the output in the requested project or output directory.
+Unless the user explicitly requests another format, output using the Excel template standard defined in:
+
+- `<requested-output-dir>/analysis-output.xlsx`
+
+Follow the format guidance in:
+
+- `references/output-standard.md`
 
 Default workbook structure:
 

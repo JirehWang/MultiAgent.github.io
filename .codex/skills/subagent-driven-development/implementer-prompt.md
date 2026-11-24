@@ -54,7 +54,7 @@ Rules:
 - Preserve existing conventions.
 - Run required verification if possible.
 - Report blockers with exact evidence.
-- Execute only; do not return acceptance, `pass`, `retry`, or `rollback`. The independent acceptance process returns those decisions.
+- Execute only; do not return acceptance, `pass`, `retry`, or `rollback`. The single assigned acceptance owner returns those decisions.
 
 Return:
 

@@ -5,7 +5,9 @@
   "required": [
     "version",
     "root",
-    "capabilities"
+    "capabilities",
+    "path_base",
+    "cloud_scope"
   ],
   "properties": {
     "version": {
@@ -22,38 +24,65 @@
           "id",
           "title",
           "path",
-          "purpose"
+          "purpose",
+          "category",
+          "sync_policy"
         ],
         "properties": {
-          "id": { "type": "string" },
-          "title": { "type": "string" },
-          "path": { "type": "string" },
-          "purpose": { "type": "string" },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^\\.codex/"
+          },
+          "purpose": {
+            "type": "string"
+          },
           "domain_signals": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string"
+            }
           },
           "artifact_types": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string"
+            }
           },
           "skills": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string",
+              "pattern": "^\\.codex/"
+            }
           },
           "docs": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string",
+              "pattern": "^\\.codex/"
+            }
           },
           "assets": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string",
+              "pattern": "^\\.codex/"
+            }
           },
           "dispatch": {
             "type": "object",
             "required": [
               "mode",
-              "primary_owner"
+              "primary_owner",
+              "execution_required",
+              "runtime_overlay",
+              "global_contract"
             ],
             "properties": {
               "mode": {
@@ -63,29 +92,193 @@
                   "delegate-router"
                 ]
               },
-              "primary_owner": { "type": "string" },
+              "primary_owner": {
+                "type": "string"
+              },
+              "execution_required": {
+                "type": "boolean"
+              },
+              "runtime_overlay": {
+                "type": "object",
+                "required": [
+                  "mode",
+                  "controller",
+                  "executor",
+                  "acceptance_owner",
+                  "acceptance_runtime",
+                  "alternate_executor"
+                ],
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "inherit-global",
+                      "luna-only"
+                    ]
+                  },
+                  "controller": {
+                    "type": "string",
+                    "const": "root_sol"
+                  },
+                  "executor": {
+                    "type": "object",
+                    "required": [
+                      "agent_type",
+                      "model_role",
+                      "reasoning_effort"
+                    ],
+                    "properties": {
+                      "agent_type": {
+                        "type": "string",
+                        "enum": [
+                          "worker",
+                          "inherit-global"
+                        ]
+                      },
+                      "reasoning_effort": {
+                        "type": "string",
+                        "enum": [
+                          "inherit-global",
+                          "max"
+                        ]
+                      },
+                      "model_role": {
+                        "type": "string",
+                        "enum": [
+                          "inherit-global",
+                          "luna"
+                        ]
+                      }
+                    }
+                  },
+                  "acceptance_owner": {
+                    "const": "acceptance_process"
+                  },
+                  "acceptance_runtime": {
+                    "type": "object",
+                    "required": [
+                      "agent_type",
+                      "model_role",
+                      "reasoning_effort"
+                    ],
+                    "properties": {
+                      "agent_type": {
+                        "type": "string",
+                        "const": "worker"
+                      },
+                      "reasoning_effort": {
+                        "type": "string",
+                        "const": "max"
+                      },
+                      "model_role": {
+                        "type": "string",
+                        "const": "sol"
+                      }
+                    }
+                  },
+                  "alternate_executor": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "global_contract": {
+                "type": "object",
+                "required": [
+                  "validation_tier",
+                  "required_gates",
+                  "required_artifacts",
+                  "normalizer_source",
+                  "normalized"
+                ],
+                "properties": {
+                  "validation_tier": {
+                    "type": "string",
+                    "enum": [
+                      "inherit-global",
+                      "basic",
+                      "standard",
+                      "multi_stage",
+                      "high_risk"
+                    ]
+                  },
+                  "required_gates": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "required_artifacts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "normalizer_source": {
+                    "type": "string",
+                    "const": "global.validation_tier_normalization"
+                  },
+                  "normalized": {
+                    "type": "boolean"
+                  }
+                }
+              },
               "support_agents": {
                 "type": "array",
-                "items": { "type": "string" }
+                "items": {
+                  "type": "string"
+                }
               },
               "entry_skills": {
                 "type": "array",
-                "items": { "type": "string" }
+                "items": {
+                  "type": "string"
+                }
               },
-              "router_asset": { "type": "string" },
-              "router_doc": { "type": "string" },
+              "router_asset": {
+                "type": "string"
+              },
+              "router_doc": {
+                "type": "string"
+              },
               "handoff_notes": {
                 "type": "array",
-                "items": { "type": "string" }
+                "items": {
+                  "type": "string"
+                }
               }
             }
           },
           "children": {
             "type": "array",
-            "items": { "$ref": "#" }
+            "items": {
+              "$ref": "#"
+            }
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "company",
+              "daily"
+            ]
+          },
+          "sync_policy": {
+            "type": "string",
+            "enum": [
+              "manual-approval-required",
+              "default-cloud-sync"
+            ]
           }
         }
       }
+    },
+    "path_base": {
+      "type": "string",
+      "const": "repository_root"
+    },
+    "cloud_scope": {
+      "type": "string",
+      "const": "daily-only"
     }
   }
 }

@@ -27,9 +27,9 @@ cd MultiAgent.github.io
 ### Windows PowerShell（Codex）
 
 ```powershell
-$target = "$HOME\.codex\skills"
+$target = "$HOME\.codex/skills"
 New-Item -ItemType Directory -Force -Path $target | Out-Null
-Copy-Item ".codex\skills\gsap-*" -Destination $target -Recurse -Force
+Copy-Item ".codex/skills\gsap-*" -Destination $target -Recurse -Force
 ```
 
 ### macOS／Linux（Codex）

@@ -47,9 +47,9 @@ project_record: docs/codex/project_journal.md
 
 risk_notes:
   - Never commit credentials, session history, SQLite state, logs, attachments, or generated company artifacts.
-  - Company capabilities are included only when the maintainer explicitly approves that specific sync.
+  - Company capability definitions are not included in this daily-only repository snapshot; if one is added later, each cloud sync requires explicit approval for that specific sync.
   - Codex agent TOML files are reference profiles in Antigravity; Antigravity primarily consumes SKILL.md packages.
   - Codex Security scan output may contain source excerpts and must remain outside the repository with an appropriate retention policy.
   - Keep repository instructions and .codex skill references relative so the workflow works from a cloud checkout.
 
-last_reviewed: 2026-11-09
+last_reviewed: 2026-11-24

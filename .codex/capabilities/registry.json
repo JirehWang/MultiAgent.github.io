@@ -41,7 +41,35 @@
         "support_agents": [],
         "entry_skills": [
           ".codex/skills/git-version-management/SKILL.md"
-        ]
+        ],
+        "execution_required": true,
+        "runtime_overlay": {
+          "mode": "inherit-global",
+          "controller": "root_sol",
+          "executor": {
+            "agent_type": "worker",
+            "reasoning_effort": "inherit-global",
+            "model_role": "inherit-global"
+          },
+          "acceptance_owner": "acceptance_process",
+          "acceptance_runtime": {
+            "agent_type": "worker",
+            "reasoning_effort": "max",
+            "model_role": "sol"
+          },
+          "alternate_executor": "selected_semantic_executor_when_luna_ineligible"
+        },
+        "global_contract": {
+          "validation_tier": "inherit-global",
+          "required_gates": [
+            "inherit-global"
+          ],
+          "required_artifacts": [
+            "inherit-global"
+          ],
+          "normalizer_source": "global.validation_tier_normalization",
+          "normalized": true
+        }
       },
       "children": []
     },
@@ -103,6 +131,34 @@
         ],
         "router_asset": ".codex/agents/devotional-orchestrator.toml",
         "router_doc": ".codex/capabilities/bible-devotional/docs/routing-notes.md",
+        "execution_required": true,
+        "runtime_overlay": {
+          "mode": "inherit-global",
+          "controller": "root_sol",
+          "executor": {
+            "agent_type": "worker",
+            "reasoning_effort": "inherit-global",
+            "model_role": "inherit-global"
+          },
+          "acceptance_owner": "acceptance_process",
+          "acceptance_runtime": {
+            "agent_type": "worker",
+            "reasoning_effort": "max",
+            "model_role": "sol"
+          },
+          "alternate_executor": "selected_semantic_executor_when_luna_ineligible"
+        },
+        "global_contract": {
+          "validation_tier": "inherit-global",
+          "required_gates": [
+            "inherit-global"
+          ],
+          "required_artifacts": [
+            "inherit-global"
+          ],
+          "normalizer_source": "global.validation_tier_normalization",
+          "normalized": true
+        },
         "handoff_notes": [
           "Use the capability-local orchestrator instead of re-encoding devotional dispatch in the top-level router."
         ]

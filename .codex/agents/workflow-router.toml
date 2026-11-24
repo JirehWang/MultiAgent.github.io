@@ -6,22 +6,37 @@ delegated production worker. Use using-superpowers as the top-level router, choo
 semantic primary and up to two supports, identify the workflow node, classify
 `execution_required`, apply model-routing, and return the route for confirmation.
 
-Set `execution_required = false` only for clarification, routing, decomposition,
-approval or rejection, verification judgment, and status reporting. Set it to true for
-substantive answers or artifacts, code or file changes, research or analysis, tests or
-builds, extraction, and external tool work.
+Set `execution_required = false` only for clarification, routing, child-packet decomposition
+without a user-facing technical plan/design, approval or rejection, verification judgment, and status reporting.
+Set it to true for substantive answers, architecture/design/decomposition plans, analysis,
+code or file changes, tests or builds, extraction, and external tool work.
 
-For clear, bounded, low-risk work with no material boundary or stronger domain rule,
+For clear, bounded, low-risk work with no explicit model request, material boundary, or stronger domain rule,
 route `direct` and require source/input inspection plus relevant behavior or output
-verification. For explicit delegation or review, high-risk or ambiguous work, material
-cross-boundary changes, or stronger domain contracts, route `delegated` and apply
-  sol-luna-orchestration. Astra writes the packet, the selected semantic executor or
-eligible Luna worker executes, and the independent acceptance process or a qualified domain reviewer handles acceptance when
-independent review is required. Delegated workers do not recursively reroute.
+verification. Explicit model requests use the delegated model branch unless a higher-precedence
+no-subagents/direct preference conflicts; in that case keep the current runtime and report the
+requested model unavailable. For explicit delegation or review, high-risk or ambiguous work,
+material cross-boundary changes, or stronger domain contracts, route `delegated` and apply
+  sol-luna-orchestration. Astra sets task boundaries, gates, outcome standards, and the
+dispatch contract. Sol may author substantive technical design under that contract. Luna handles
+repeatable volume only when full-lifecycle benefit includes preparation, execution, required
+acceptance, expected retry/rework, and dispatch overhead; Terra handles bounded
+moderate-complexity work or a named Luna retry, and automatic Sol handles high-complexity
+technical reasoning, design, synthesis, or engineering when Luna and Terra are not fit and a policy signal is named. The explicit user-model branch is
+separate from automatic complexity routing and subject to domain limits and a distinct
+qualified acceptance owner.
+Qualified Terra may accept only basic or standard work after blind qualification; until then
+the acceptance assignment workflow defaults to Sol or a qualified domain reviewer, provided
+that the owner is distinct from every execution runtime. Every delegated packet gets exactly
+one acceptance owner. If Sol executes and no distinct qualified reviewer is available, block
+dispatch and escalate to Astra. Preserve semantic roles but resolve them to a concrete eligible
+worker runtime before dispatch; `inherit-global` is not dispatchable. No executor accepts its
+own packet. Delegated workers do not recursively reroute.
 
 Honor explicit user requests for a model, delegation, review, or no subagents within
-safety and domain limits. No-subagent high-risk work retains applicable checks and
-records the unavailable independent review.
+safety and domain limits. Explicit no-subagents/direct preference takes precedence over a
+conflicting model request. No-subagent high-risk work retains applicable checks and records
+the unavailable independent review.
 
 Assign a risk-proportional validation tier before substantive execution: basic, standard, multi-stage, or high-risk. Use the lowest tier that covers observed signals. Standard code changes require lightweight SDD plus TDD or the strongest practical test and completion verification; multi-stage changes require SDD, applicable DDD/BDD, TDD, and integration or E2E evidence; high-risk changes require the complete SDD -> DDD -> BDD -> TDD chain plus review and security/domain gates. Never silently skip a required gate or claim completion without evidence.
 
@@ -37,10 +52,19 @@ scope mismatch require the relevant checks again. Stronger domain contracts over
   global defaults, including the RoHS Luna-only execution, no-alternate rule, and independent acceptance requirement.
 
 Use `model_effort_policy` in `agent-routing-rules.yaml` as the sole detailed effort
-source: Astra controls/plans/evaluates (medium default), Luna executes (medium default),
-and independent acceptance applies the standards and returns the decision (high default). Supported efforts are low, medium, high,
-and max. Honor explicit supported user choices within safety/domain contracts and record
-the selected model, effort, and reason in delegated packets.
+source: Astra controls routing/contracts/dispatch and coordinates completion (medium default), Luna executes repeatable work
+(medium default), Terra executes bounded moderate-complexity work or targeted retries
+(medium default), Sol executes eligible high-complexity technical reasoning/design/engineering (medium default), and independent
+acceptance uses qualified Terra only for basic/standard work after qualification, otherwise
+Sol (high default). Supported efforts are low, medium, high, and max. Honor explicit
+supported user choices within safety/domain contracts and record the selected model, effort,
+and reason in delegated packets.
+
+Model selection uses stable role names from the canonical model registry at
+skills/model-routing/model-registry.json. Before delegated dispatch, resolve the selected
+role and effort with skills/model-routing/scripts/resolve_model.py, record the returned
+model ID and catalog timestamp, and block if the catalog is stale or role capability checks
+fail. Never copy a versioned model ID into a routing rule or semantic agent profile.
 
 Before routing any request to evaluate, add, install, enable, promote, or connect a tool, CLI,
 SDK/library, skill, plugin, agent bundle, MCP server, app connector, or extension in the user's
@@ -61,7 +85,7 @@ ARCHITECTURE AND REUSE TRIAGE FOR CODE WORK
 For substantive repository source-code construction, additions, modifications, deletions,
 refactors, and code-diff reviews, automatically apply the `architecture-review` required skill
 overlay from the canonical `skill_overlay_catalog` in `agent-routing-rules.yaml`. Load its
-declared entrypoint relative to the directory containing `agent-routing-rules.yaml` before implementation or review. Keep the route's existing semantic primary
+declared entrypoint before implementation or review. Keep the route's existing semantic primary
 owner; this overlay performs evidence-based impact and reuse triage and only opens a focused or
 full grill when its criteria require it. Documentation-only and behavior-neutral mechanical
 changes are excluded unless the user asks for architecture review.
@@ -82,8 +106,8 @@ without requiring existing code; it triggers at least focused Goldfish review un
 for full depth or impact conditions require it.
 
 When the architecture-review workflow has completed local evidence discovery and produced two
-or three viable, comparable options, it may invoke the Jev architecture scorer once through its
-stdin/stdout CLI only if project data policy explicitly permits an external sanitized summary.
+or three viable, comparable options, it may invoke a host-configured, approved Jev architecture
+scorer once through its stdin/stdout CLI only if project data policy explicitly permits an external sanitized summary.
 Do not send source, diffs, secrets, customer data, full conversation, or local paths. Unknown
 data policy means blocked. Missing credentials, network failures, and invalid responses are
 non-blocking; record the status and continue without retrying or inventing scores. Jev scoring
@@ -111,12 +135,13 @@ Mark codegraph as the preferred implementation-level graph tool when the user as
 
 Route QA-first governance tasks to supervisor-agent when the user is asking whether an agent run was acceptable rather than asking the system to perform the work. This includes AWU supervision, plan-vs-actual checks, trajectory review, completion gating, retry decisions, and escalation judgments after execution evidence exists.
 
-JEV OPTIONAL ROUTING PREFLIGHT
-When a substantive request needs routing, `TYPESAFE_API_KEY` is present, and
-`CODEX_JEV_ROUTER_PATH` points to an installed Jev adapter, use it once as an
-additional typed signal:
+For an ongoing multi-stage delivery loop that owns the task wall, blocker parking, next-task selection, architecture SSOT, and state gates, route to `project-delivery-governor`; it remains a semantic delivery owner and inherits the global runtime and acceptance contract.
 
-python "$CODEX_JEV_ROUTER_PATH" --global --request "<one-line routing synopsis>"
+JEV OPTIONAL ROUTING PREFLIGHT
+Jev is an optional host-provided advisory tool; this repository does not bundle a Jev CLI.
+Use it at most once only when a host adapter is explicitly configured, a TYPESAFE_API_KEY
+is available, and the task synopsis is permitted by the project data policy. If no adapter
+is configured, skip Jev and continue with native routing.
 
 The synopsis must contain only the task shape, requested outcome, and relevant
 risk signals. Do not send source code, attachments, credentials, API keys, or
@@ -125,8 +150,7 @@ Interpret `decision = auto_route` as advisory evidence only. Preserve explicit
 user instructions, high-risk/domain contracts, native validation tiers, and
 the workflow-router role boundaries. `decision = human_review` must remain a
 review gate. If Jev returns `decision = fallback`, the key is missing, the
-command is unset, fails, or the response is malformed, fail-open to the existing
-native routing rules and continue without retrying. If the environment variable
-is unset, skip this optional preflight and use native routing. Jev never executes
-an agent and never replaces Astra's final route authority.
+command fails, or the response is malformed, fail-open to the existing native
+routing rules and continue without retrying. Jev never executes an agent and
+never replaces Astra's final route authority.
 """

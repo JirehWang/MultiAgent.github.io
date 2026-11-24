@@ -32,9 +32,9 @@
 ```md
 # Task Wall
 
-| ID | Title | Owner | Status | Depends On | Verification Target | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| T1 |  |  | queued |  |  |  |
+| ID | Title | Owner | Status | Depends On | Validation Tier | Required Gates | Acceptance Owner and Runtime | State Gate Evidence | Verification Target | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 |  |  | queued |  |  |  | independent acceptance |  |  |  |
 ```
 
 Recommended statuses:
@@ -51,9 +51,9 @@ Recommended statuses:
 ```md
 # Blocker Parking
 
-| ID | Blocked Task | Cause | Evidence | Unblock Condition | Next Review |
-| --- | --- | --- | --- | --- | --- |
-| B1 |  |  |  |  |  |
+| ID | Blocked Task | Cause | Evidence | Original Packet | Dispatch Contract | Validation Tier | Required Gates | Required Artifacts | Unblock Condition | Re-entry Condition | Re-entry Tier | Next Review |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 |  |  |  |  |  |  |  |  |  |  |  |  |
 ```
 
 ## State Gate
@@ -64,14 +64,26 @@ Recommended statuses:
 ## Target
 - 
 
-## Required Evidence
+## Acceptance decision
+- decision: `PASS` / `RETRY` / `ROLLBACK`
+- rationale:
+
+## Contract integrity
+- parent `dispatch_contract` inherited:
+- global normalizer result:
+- local downgrade detected: no
+- runtime model and acceptance owner changed by governor: no
+
+## Required evidence
 - artifact exists:
 - required verification ran:
 - blocker notes updated:
 - task wall synchronized:
 - ssot impact recorded:
+- acceptance result recorded:
+- contract integrity evidence:
 
 ## Decision
-- pass / fail:
+- promotion: allowed only after the assigned acceptance owner returns `PASS` with complete required evidence; blocked when it returns `RETRY` or `ROLLBACK`
 - reason:
 ```

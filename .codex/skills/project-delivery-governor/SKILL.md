@@ -11,6 +11,17 @@ Run governed project delivery as one continuous workflow, not as isolated one-of
 
 Own the delivery loop when the request is about keeping a project moving across multiple stages, especially when the user wants less manual supervision and clearer operational state.
 
+## Global Dispatch Contract Overlay
+
+The governor keeps semantic ownership of the task wall, blocker parking, architecture SSOT, and state gate, but operates under the global dispatch contract and assigned independent acceptance owner.
+
+- The governor is the semantic primary for those artifacts and delivery decisions. It is not the runtime executor or final acceptance decision owner.
+- Every child task must inherit the parent packet `dispatch_contract` unchanged for `execution_required`, `runtime_overlay`, and `global_contract`. The governor may carry the contract forward, but may not rebuild or replace it locally.
+- Before child dispatch, new risk is normalized by the global normalizer. Only the global normalizer may escalate the validation tier; local downgrade is forbidden and the governor must not reduce inherited gates or artifacts.
+- Child execution inherits Astra's route and packet contract: Luna handles eligible repeatable volume only when full-lifecycle benefit includes preparation, execution, required acceptance, expected retry/rework, and dispatch overhead; Terra handles bounded moderate-complexity technical work or a named Luna retry; automatic Sol handles high-complexity technical reasoning, design, synthesis, or engineering after Luna and Terra are not fit and a canonical signal is named; otherwise use the selected semantic role with a concrete eligible runtime. Astra owns routing and contract gates; Sol may produce technical design under the packet. An explicit user model request remains domain-gated. Acceptance follows the global qualification gate; every delegated packet has one assigned owner. The governor cannot choose the runtime or reviewer. If Sol executes and no distinct qualified reviewer is available, block dispatch and escalate. Promote a state or milestone only after the assigned acceptance owner returns `PASS` with complete state-gate evidence.
+- Blocker parking must preserve the original packet, original tier, gates, artifacts, and re-entry condition. A parked task cannot bypass the contract through direct re-dispatch.
+- The governor must never choose a runtime model, change `acceptance_owner`, or substitute for the assigned acceptance owner's `pass`/`retry`/`rollback` decision.
+
 ## Workflow
 
 1. establish or refresh the architecture SSOT
@@ -24,7 +35,7 @@ Own the delivery loop when the request is about keeping a project moving across 
 
 ## Core Rules
 
-- stay the primary owner across planning, execution, verification, and promotion
+- stay the semantic primary for planning state, task-wall state, blocker parking, architecture SSOT, and state-gate semantics; runtime execution follows the global contract, and acceptance follows its independent process
 - do not collapse the workflow into a one-shot plan if the request is clearly about continued delivery management
 - do not leave blocked work mixed into the active queue; park it explicitly
 - do not claim progress only because code changed; pass a state gate first

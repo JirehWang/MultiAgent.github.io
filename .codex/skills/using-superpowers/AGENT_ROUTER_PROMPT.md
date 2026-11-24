@@ -5,6 +5,7 @@ Use this prompt when a router agent must choose the right global skill or agent 
 ## Inputs
 
 - Routing spec: `agent-routing-rules.yaml`
+- Central role/model directory: `../model-routing/model-registry.json`
 - Compression policy spec: `COMPRESSION_POLICY_ROUTING.md`
 - Reference model: `LANGGRAPH_AGENT_ROUTING.md`
 - Specialized capability discovery contract: `SPECIALIZED_CAPABILITY_DISCOVERY.md`
@@ -45,14 +46,17 @@ needs_visual_work:
 needs_parallelism:
 chosen_primary_agent:
 chosen_support_agents: []
-execution_required:
-  execution_lane: <control | direct | delegated>
-  runtime_agent_type: <current_model | selected_semantic_agent | worker>
-  runtime_model: <current_model | explicit_user_model | gpt-6-astra | gpt-6-luna | gpt-6.1-sol>
-  runtime_reasoning_effort: <low | medium | high | max | inherited | explicit_user_effort>
-  acceptance_owner: <astra | current_model | acceptance_process | qualified_domain_reviewer>
-  acceptance_standards: []
-  evidence_standard: []
+execution_required: <true|false>
+execution_lane: <control | direct | delegated>
+runtime_agent_type: <current_model | selected_semantic_agent | worker>
+runtime_model_role: <current_model | astra | luna | terra | sol | explicit_user_model>
+runtime_model_id: <none for current_model | concrete ID returned by the central resolver | explicit user-requested ID>
+runtime_reasoning_effort: <low | medium | high | max | inherited | explicit_user_effort>
+acceptance_owner: <astra_for_control | current_model | acceptance_process | terra_qualified_reviewer | qualified_domain_reviewer | blocked_unavailable>
+acceptance_runtime_role: <none | sol | qualified terra | qualified reviewer role>
+acceptance_runtime_id: <none | concrete ID returned by the central resolver | assigned qualified reviewer ID>
+acceptance_standards: []
+evidence_standard: []
 compression_policy:
   profile:
   headroom:
@@ -65,6 +69,11 @@ reasoning:
 ```
 
 ## Routing Procedure
+
+Before a delegated spawn, resolve the selected role and effort with
+`skills/model-routing/scripts/resolve_model.py`. Record the resolved model ID, catalog
+timestamp, and capability-check result in the task packet. Block dispatch when resolution
+fails; do not infer a model ID from a role name or an older instruction.
 
 ### Jev optional preflight
 
@@ -95,31 +104,54 @@ agents or replaces Astra's final route authority.
    An explicit independent software architecture/design-review request also loads the overlay with
    no codebase prerequisite; use at least focused Goldfish unless the user requests full depth or
    impact conditions require it.
-4. Set `execution_required` false only for clarification, routing, decomposition, approval or
-   rejection, verification judgment, and status reporting.
+4. Set `execution_required` false only for clarification, routing, child-packet decomposition
+   without a user-facing technical plan/design, approval or rejection, verification judgment, and status reporting.
+   A substantive technical architecture, analysis, decomposition plan, or design artifact is
+   execution work even when the request is phrased as planning.
 5. For execution, choose `direct` when the request and owner are clear, risk is low, scope is
-   bounded, no material boundary is crossed, and no user or domain rule requires delegation.
+   bounded, no material boundary is crossed, and no explicit model request or other user or
+   domain rule requires delegation. If explicit no-subagents/direct execution conflicts with
+   a model request, preserve the higher-precedence execution preference and report the model limit.
    Record source or input inspection plus relevant behavior or output verification.
-6. Choose `delegated` when the user requests a worker or review, risk or ambiguity requires it,
-   a material boundary is crossed, or a stronger domain contract requires a specialist/runtime.
-   Apply `sol-luna-orchestration`; Astra writes the packet and acceptance standards before
-   dispatch.
-7. Select GPT-6.1-Sol for bounded complex coding or agentic execution only when the architecture
-   and standards are resolved and GPT-6.1-Sol is not the same packet's acceptance runtime. Use
-   Luna for bounded, explicit, low-ambiguity repeatable work when aggregate volume creates a
-    material cost, latency, or throughput benefit. Otherwise preserve the selected semantic
-    role while using the model and effort selected by the canonical route or inherited
-    `dispatch_contract`; preserve any explicit user model. If Sol executes and review is
-    required, assign a qualified reviewer distinct from GPT-6.1-Sol.
+6. Choose `delegated` when the user requests a worker, review, or explicit model, risk or
+   ambiguity requires it, a material boundary is crossed, or a stronger domain contract
+   requires a specialist/runtime.
+   Apply `sol-luna-orchestration`; Astra owns route, contract, dispatch, and outcome standards.
+   Every delegated packet has exactly one independent acceptance owner. The
+   `acceptance_process` label denotes the review workflow; by default its assigned decision
+   maker is Sol. The assigned owner alone returns pass/retry/rollback.
+7. Apply the execution order from the canonical YAML: direct when its guards pass; for
+   delegated work use Luna for eligible repeatable volume, optionally preceded by one Terra
+   batch-preparation pass only when the estimated full-lifecycle benefit includes preparation,
+   Luna execution, required acceptance, expected retry/rework, and dispatch overhead; use
+   Terra for bounded moderate-complexity work or a targeted retry after a named Luna failure;
+   use automatic Sol for high-complexity technical reasoning, architecture, synthesis,
+   decomposition plans, or engineering after Luna and Terra are not fit and at least one
+   canonical policy signal is named. Sol may author these
+   technical artifacts under the packet but cannot change it.
+   An explicit user-model request is a separate delegated branch subject to domain limits and an
+   eligible distinct acceptance owner. Preserve the semantic profile but resolve it to a
+   concrete worker runtime before dispatch; `inherit-global` is not dispatchable. If no
+   eligible model can be resolved, block with `contract-invalid`. Every delegated packet
+   gets exactly one independent acceptance owner; the assigned owner alone decides
+   pass/retry/rollback. Sol execution requires an owner distinct from Sol; if no qualified
+   distinct reviewer is available, block dispatch and escalate to Astra.
+   Terra may accept only basic or standard delegated work after its blind qualification
+   evidence is recorded; until then use Sol or a qualified domain reviewer, provided
+   that the selected owner is distinct from every execution runtime.
 8. Honor explicit user preferences for no subagents, a model, delegation, or review. They do
    not waive safety or domain gates. No subagents on high-risk work means retain applicable
    checks and disclose the unavailable independent check.
 9. Normalize validation after routing with `high_risk > multi_stage > standard > basic`.
 10. Apply `ANTI_OVERENGINEERING_POLICY.md`, then choose compression from its routing spec.
-11. Read `model_effort_policy` in `agent-routing-rules.yaml`: Astra controls/plans/evaluates
-    (medium default), Luna handles repeatable execution (medium default), GPT-6.1-Sol may handle
-    bounded complex engineering (medium default). Independent acceptance uses GPT-6.1-Sol at high default effort. All support low/medium/high/max; explicit supported user effort wins within
-    safety and domain contracts. Record model, effort, and reason in delegated packets.
+11. Read `model_effort_policy` in `agent-routing-rules.yaml`: Astra controls routes/contracts,
+    dispatch, and completion coordination (medium default); Luna handles repeatable execution
+    (medium default); Terra handles bounded moderate-complexity work or targeted retries
+    (medium default); Sol handles eligible high-complexity technical reasoning, design,
+    synthesis, or engineering (medium default). Qualified Terra acceptance uses high effort
+    only within its recorded basic/standard scope; otherwise independent acceptance uses
+    Sol at high default effort. All support low/medium/high/max; explicit supported
+    user effort wins within safety and domain contracts. Record model, effort, and reason.
 12. Carry capability-local router references without reproducing private routing logic here.
 13. For personal-global adoption, route to `personal-tool-evaluator` (and third-party
     `skill-gatekeeper` support); preserve YES/TRY LOCALLY FIRST/NO boundaries.
@@ -134,8 +166,10 @@ agents or replaces Astra's final route authority.
 - `subagent-driven-development` is decomposition/child-dispatch control only; never a production runtime or final acceptance decision owner.
 - Every SDD child clones the parent `dispatch_contract` exactly for `execution_required`, `runtime_overlay`, and `global_contract`.
 - A child cannot change `validation_tier`, `required_gates`, `required_artifacts`, or `acceptance_owner`; no local downgrade is allowed. Missing or invalid parent or child `dispatch_contract` is `contract-invalid` and must be escalated.
-- Implementers and reviewers return evidence or advisory recommendations only; the independent acceptance process on
-  GPT-6.1-Sol or the qualified independent reviewer owns final acceptance when review is required.
+- Implementers return evidence and advisory reviewers return recommendations; the single
+  assigned acceptance owner (the Sol runtime under the default process, qualified
+  Terra when eligible, or a named qualified domain reviewer) alone owns final acceptance.
+  Astra coordinates delivery reporting but cannot override that decision.
 - Carry parent/child packet context through the existing task-packet handoff. Do not create a child schema or runtime lane.
 
 ## Primary-Agent Rules
@@ -145,14 +179,16 @@ agents or replaces Astra's final route authority.
 - Support agents must not create overlapping ownership.
 - Primary and support selections are semantic roles. On direct routes the current model owns
   the bounded work and evidence; on delegated routes Astra selects the executor and defines
-  standards, eligible GPT-6.1-Sol or Luna executes, and the acceptance process or reviewer independently accepts
-  when required; GPT-6.1-Sol cannot occupy both roles for the same packet.
+  standards, eligible Luna, Terra, Sol, or a concrete-runtime semantic executor executes, and
+  exactly one qualified acceptance owner independently accepts; no executor can also accept
+  the same packet.
 - `supervisor-agent` is advisory QA support only; it is not the primary executor, production
   worker or final acceptance decision owner.
 - `supervisor-agent` must inherit the parent Astra `dispatch_contract`; it must not fill in
   tier, gates, or artifacts, change `acceptance_owner`, or replace the selected executor.
 - A missing or invalid `dispatch_contract` is `contract-invalid` and must be escalated. A
-  supervisor recommendation is advisory and cannot override the final acceptance decision.
+  supervisor recommendation is advisory and cannot override the assigned acceptance owner's
+  final decision.
 - Capability-local routing may override generic artifact examples when a registry-backed specialist clearly fits.
 - Smaller safe solutions are preferred over broader redesigns unless the redesign is necessary.
 

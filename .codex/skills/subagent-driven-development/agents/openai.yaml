@@ -1,7 +1,14 @@
 interface:
   display_name: "Subagent-Driven Development"
   short_description: "Execute complex isolated tracks with bounded review"
-  default_prompt: "Use $subagent-driven-development to execute this decomposed plan with bounded delegation."
+  default_prompt: >-
+    Use $subagent-driven-development to execute this decomposed plan with bounded delegation.
+    SDD prompt roles inherit the parent task packet and exact inherited dispatch_contract; a child
+    may narrow only objective, decomposition, ownership, constraints, and acceptance_standards,
+    never execution_required, runtime_overlay, global_contract, validation_tier, required_gates,
+    required_artifacts, or acceptance_owner. Missing or invalid packets or contracts are
+    contract-invalid: escalate and apply no defaults. Roles do not become the runtime or own final acceptance;
+    send execution and review evidence to the single assigned acceptance owner, who returns final pass/retry/rollback.
 
 policy:
   allow_implicit_invocation: false

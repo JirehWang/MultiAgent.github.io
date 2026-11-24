@@ -1,7 +1,7 @@
 # Jev Architecture Option Scoring Interface
 
 Status: Draft v0.1  
-Scope: Defines the interface contract. The local scorer at `.local-trials/jev-api/jev_architecture_scorer.py` is invoked automatically by the architecture-review workflow when option and data-policy conditions are met.
+Scope: Defines an optional interface contract. A host-provided Jev scorer is not bundled here. The architecture-review workflow may invoke a configured, approved CLI only when option and data-policy conditions are met; otherwise it continues without scores.
 
 ## 1. Purpose
 

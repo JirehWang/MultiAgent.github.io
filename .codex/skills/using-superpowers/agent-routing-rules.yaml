@@ -1,5 +1,5 @@
 version: 1
-date: 2026-09-09
+date: 2026-11-18
 
 purpose:
   - classify requests into a LangGraph-style workflow
@@ -11,8 +11,21 @@ purpose:
   - decide one compression policy for the routed agent
   - decide the next workflow node
 
+# Central role-to-model resolver. Routing rules use role names; only this resolver
+# converts a role into the concrete model ID recorded on a dispatch packet.
+model_registry:
+  canonical_source: skills/model-routing/model-registry.json
+  resolver: skills/model-routing/scripts/resolve_model.py
+  catalog_source: CODEX_HOME/models_cache.json
+  resolve_before_each_delegated_dispatch: true
+  require_latest_compatible_role_model: true
+  verify_catalog_freshness_and_role_capabilities: true
+  unresolved_or_stale_catalog_action: block_dispatch_and_report
+  dispatch_record_fields: [model_role, resolved_model_id, catalog_fetched_at, reasoning_effort]
+
 # Canonical model and reasoning-effort policy. Entry points summarize this block.
 model_effort_policy:
+  model_role_source: model_registry.roles
   supported_efforts: [low, medium, high, max]
   explicit_user_choice: wins_when_supported_and_within_safety_or_domain_contract
   unsupported_explicit_choice:
@@ -22,31 +35,48 @@ model_effort_policy:
   missing_choice: use_role_default
   controller:
     role: astra
-    model: gpt-6-astra
-    supported_models: [gpt-6-astra]
+    model_role: astra
+    supported_model_roles: [astra]
     default_effort: medium
     low_when: trivial_routing_or_status
-    high_when: complex_architecture_or_evaluation
+    high_when: complex_route_contract_or_governance_assessment
     max_when: material_high_risk_or_repeated_unresolved_reasoning_failure
   executor:
     role: luna
-    model: gpt-6-luna
-    supported_models: [gpt-6-luna]
+    model_role: luna
+    supported_model_roles: [luna]
     default_effort: medium
     low_when: mechanical_edit_with_explicit_output
     high_when: bounded_cross_file_implementation_or_test_repair
     max_when: bounded_difficult_retry_while_luna_eligible
+  terra_executor:
+    role: terra_middle_execution
+    model_role: terra
+    supported_model_roles: [terra]
+    default_effort: medium
+    high_when: bounded_moderate_complexity_work_or_targeted_luna_retry
+    max_when: bounded_difficult_retry_after_terra_attempt
   complex_executor:
     role: sol_complex_execution
-    model: gpt-6.1-sol
-    supported_models: [gpt-6.1-sol]
+    model_role: sol
+    supported_model_roles: [sol]
     default_effort: medium
-    high_when: bounded_complex_coding_or_agentic_workflow
+    high_when: bounded_high_complexity_technical_reasoning_design_or_implementation_after_luna_and_terra_are_not_fit
     max_when: bounded_difficult_retry_with_resolved_acceptance_standards
+  terra_qualified_acceptance:
+    role: terra_qualified_reviewer
+    model_role: terra
+    supported_model_roles: [terra]
+    default_effort: high
+    low_when: formatting_or_completeness_only
+    medium_when: narrow_basic_or_standard_acceptance
+    max_when: conflicting_evidence_within_qualified_scope
+    qualification_status: pending
+    enabled_by_default: false
   acceptance:
     role: acceptance_process
-    model: gpt-6.1-sol
-    supported_models: [gpt-6.1-sol]
+    model_role: sol
+    supported_model_roles: [sol]
     default_effort: high
     low_when: formatting_or_completeness_only
     medium_when: narrow_low_risk_acceptance
@@ -66,28 +96,54 @@ execution_policy:
   controller:
     direct: current_model
     delegated: astra
-    evaluation: astra
-    model: gpt-6-astra
+    completion_coordination: astra
+    model_role: astra
     reasoning_effort: medium
+  role_boundaries:
+    astra_control:
+      owns:
+        - request_classification_and_route_authority
+        - task_scope_dispatch_contract_and_domain_gate
+        - validation_tier_and_required_gates
+        - measurable_outcome_acceptance_standards_before_dispatch
+        - dispatch_state_escalation_and_completion_coordination
+      does_not_own:
+        - substantive_technical_architecture_or_design_deliverables
+        - technical_decomposition_or_implementation_plan_deliverables
+        - implementation_or_independent_acceptance_decision
+    sol_technical_execution:
+      may_produce:
+        - high_complexity_technical_analysis_and_synthesis
+        - system_architecture_options_and_tradeoffs
+        - technical_decomposition_and_implementation_plans
+        - high_complexity_engineering_implementation
+      cannot:
+        - select_or_change_route_runtime_or_dispatch_contract
+        - waive_domain_validation_or_acceptance_gates
+        - accept_its_own_packet
+      eligibility_source: sol_complex_execution.eligibility_all_required
+    technical_plan_or_design_artifact_is_execution: true
+    control_only_decomposition_requires_no_user_facing_technical_plan_or_design_deliverable: true
   compatibility_role_aliases:
     root_sol: astra
     sol_control_plane: astra_control_plane
   acceptance_owner:
     direct: current_model
-    delegated: acceptance_process_or_qualified_independent_reviewer
+    delegated: terra_qualified_reviewer_when_eligible_else_acceptance_process_or_qualified_domain_reviewer
   delegated_overlay: sol-luna-orchestration
   apply_after_semantic_route_selection: true
   classification:
     execution_required_false_only_for:
       - clarification
       - routing
-      - decomposition
+      - control_only_decomposition_without_user_facing_technical_plan_or_design_deliverable
       - approval-or-rejection
       - verification-judgment
       - status-reporting
     execution_required_true_for:
       - substantive-answer-or-decision-input
       - artifact-production
+      - technical-plan-or-design-deliverable
       - code-or-file-change
       - research-or-analysis
       - test-or-build
@@ -95,12 +151,12 @@ execution_policy:
       - external-tool-operation
   jev_optional_preflight:
     owner: workflow-router
-    adapter_env: CODEX_JEV_ROUTER_PATH
-    optional: true
-    skip_when_unset: true
+    adapter: null
+    adapter_availability: optional_host_configuration
     mode: global_fail_open
     trigger_when_all:
       - substantive_request_needs_routing
+      - jev_adapter_configured
       - typesafe_api_key_available
     max_calls_per_request: 1
     input_contract:
@@ -135,7 +191,7 @@ execution_policy:
   luna_execution:
     lane: internal_luna
     runtime_agent_type: worker
-    runtime_model: gpt-6-luna
+    runtime_model_role: luna
     runtime_reasoning_effort: medium
     eligibility_all_required:
       - bounded_scope
@@ -144,35 +200,112 @@ execution_policy:
       - repeatable_or_batch_like
       - material_aggregate_workload_benefit
     benefit_policy:
-      evaluate_across_entire_batch: true
+      evaluate_across_entire_batch_lifecycle: true
+      include_estimated_cost_and_delay_for: [terra_batch_preparation, luna_execution, required_independent_acceptance, expected_retries_or_rework, dispatch_overhead]
       benefit_sources: [aggregate_token_demand, repeated_volume, latency_or_throughput]
       exclude_when_dispatch_overhead_exceeds_expected_gain: true
+      when_lifecycle_benefit_cannot_be_estimated: use_selected_semantic_executor_or_direct_route; do_not_assume_luna_is_cheaper
+      packet_estimate_fields_required: [alternative_baseline, terra_preparation, luna_execution, independent_acceptance, expected_retries_or_rework, dispatch_overhead, expected_total, material_benefit, evidence_reference]
+      dispatch_luna_only_when_packet_estimate_is_complete_and_material: true
+    terra_luna_batch_assist:
+      lane: bounded_batch_preparation_support
+      runtime_model_role: terra
+      use_when_all:
+        - luna_eligibility_all_pass
+        - one_time_preparation_reused_across_material_batch
+        - projected_rework_or_context_savings_exceed_dispatch_overhead
+      output:
+        - normalized_input_schema
+        - representative_examples_and_edge_cases
+        - source_traceability_for_normalized_inputs
+      boundaries:
+        - astra_owns_acceptance_standards
+        - luna_remains_batch_executor
+        - terra_prep_is_not_acceptance_or_a_second_full_execution
+        - preserve_specialist_and_domain_contracts
+  terra_execution:
+    lane: internal_terra_executor
+    runtime_agent_type: worker
+    runtime_model_role: terra
+    runtime_reasoning_effort: medium
+    middle_complexity_when_all:
+      - bounded_scope
+      - explicit_output
+      - task_scope_and_acceptance_contract_resolved
+      - moderate_complexity_beyond_luna_or_luna_not_fit
+      - not_high_risk_or_unresolved_task_contract
+      - terra_not_assigned_as_acceptance_runtime_for_same_packet
+    terra_targeted_retry:
+      - prior_luna_attempt_failed_a_named_acceptance_standard
+      - repair_scope_is_bounded
+      - task_scope_and_acceptance_contract_resolved
+      - terra_not_assigned_as_acceptance_runtime_for_same_packet
+    selection_boundary: use_after_luna_when_luna_is_not_fit_or_a_named_luna_attempt_failed; use_before_sol_for_bounded_moderate_complexity
   sol_complex_execution:
     lane: internal_sol_complex_executor
     runtime_agent_type: worker
-    runtime_model: gpt-6.1-sol
+    runtime_model_role: sol
     runtime_reasoning_effort: medium
+    high_complexity_signals_any:
+      - cross_component_architecture_or_shared_contract_design
+      - multiple_interdependent_integration_data_or_deployment_constraints
+      - consequential_tradeoff_synthesis_across_competing_solutions
+      - cross_component_failure_or_recovery_analysis
+      - bounded_multi_component_or_agentic_engineering
+    requires_at_least_one_complexity_signal: true
     eligibility_all_required:
       - bounded_scope
       - explicit_output
-      - complex_coding_or_agentic_workflow
-      - architecture_and_acceptance_standards_resolved
-      - luna_not_fit_or_not_preferred
-      - gpt_6_1_sol_not_assigned_as_acceptance_runtime_for_same_packet
+      - high_complexity_technical_reasoning_design_or_implementation
+      - one_high_complexity_technical_signal_is_present
+      - task_scope_and_acceptance_contract_resolved
+      - luna_and_terra_not_fit
+      - sol_not_assigned_as_acceptance_runtime_for_same_packet
     acceptance_guard:
-      if_independent_review_required: qualified_domain_reviewer_distinct_from_gpt_6_1_sol
+      if_independent_review_required: qualified_independent_reviewer_distinct_from_sol
+  terra_qualified_acceptance:
+    lane: qualified_terra_independent_reviewer
+    runtime_agent_type: worker
+    runtime_model_role: terra
+    runtime_reasoning_effort: high
+    qualification:
+      status: pending
+      enabled_by_default: false
+      activation_requires:
+        - blind_representative_acceptance_set
+        - fixed_rubric_and_false_accept_threshold_declared_before_evaluation
+        - independent_scoring_against_known_outcomes
+        - recorded_scope_and_qualified_validation_tiers
+        - reviewer_owner_signoff
+    eligibility_all_required:
+      - qualification_status_is_qualified_and_evidence_is_recorded
+      - validation_tier_is_basic_or_standard
+      - no_high_risk_or_stronger_domain_contract_requires_another_reviewer
+      - no_execution_runtime_or_supporting_runtime_is_terra
+    fallback: acceptance_process_or_qualified_domain_reviewer
   acceptance_process:
+    meaning: assignment_and_review_workflow_not_a_single_agent_identity
     lane: internal_acceptance_process
     runtime_agent_type: worker
-    runtime_model: gpt-6.1-sol
+    runtime_model_role: sol
     runtime_reasoning_effort: high
     applies:
       - delegated_execution
       - independent_review_required
+    use_terra_owner_when_eligibility_all_pass: terra_qualified_reviewer
+    default_when: terra_qualified_acceptance_is_pending_or_ineligible
+    owner_resolution:
+      default_runtime_role: sol
+      if_execution_runtime_includes_sol: qualified_independent_domain_reviewer_or_qualified_terra_when_eligible
+      require_exactly_one_acceptance_owner_per_packet: true
+      qualified_reviewer_assignment_must_be_named_scoped_and_available: true
+      if_no_distinct_qualified_reviewer_available: block_dispatch_and_escalate_to_astra
+      never_silently_substitute: true
+    never_skip_required_acceptance: true
   visible_task_runtime:
     lane: visible_luna_task
     authorization: explicit-current-user-request
-    runtime_model: gpt-6-luna
+    runtime_model_role: luna
     runtime_reasoning_effort: medium
   direct_execution:
     allowed_when_all:
@@ -181,6 +314,7 @@ execution_policy:
       - bounded_scope
       - no_material_cross_boundary
       - no_explicit_delegation_or_review_request
+      - no_explicit_model_request
       - no_stronger_domain_contract
     required_evidence:
       - inspect_relevant_source_or_inputs
@@ -199,29 +333,71 @@ execution_policy:
     controller: astra
     worker_selection:
       order:
-        - sol_complex_when_all
+        - explicit_user_model_when_allowed
+        - terra_targeted_retry_when_all
+        - terra_luna_batch_assist_then_luna_when_all
         - luna_when_all
+        - terra_middle_when_all
+        - sol_complex_when_all
         - selected_semantic_executor
+      explicit_user_model_when_allowed:
+        - explicit_user_runtime_model_is_preserved
+        - stronger_domain_contract_remains_authoritative
+        - acceptance_runtime_is_distinct_from_every_execution_runtime
+        - if_no_eligible_distinct_reviewer_is_available: block_and_report; do_not_silently_substitute
+      terra_targeted_retry_when_all:
+        - prior_luna_attempt_failed_a_named_acceptance_standard
+        - repair_scope_is_bounded
+        - task_scope_and_acceptance_contract_resolved
+        - terra_not_assigned_as_acceptance_runtime_for_same_packet
+      terra_luna_batch_assist_then_luna_when_all:
+        - luna_eligibility_all_pass
+        - one_time_preparation_reused_across_material_batch
+        - projected_rework_or_context_savings_exceed_dispatch_overhead
+        - astra_owns_acceptance_standards
       sol_complex_when_all:
         - bounded_scope
         - explicit_output
-        - complex_coding_or_agentic_workflow
-        - architecture_and_acceptance_standards_resolved
-        - luna_not_fit_or_not_preferred
-        - gpt_6_1_sol_not_assigned_as_acceptance_runtime_for_same_packet
+        - high_complexity_technical_reasoning_design_or_implementation
+        - one_high_complexity_technical_signal_is_present
+        - task_scope_and_acceptance_contract_resolved
+        - luna_and_terra_not_fit
+        - sol_not_assigned_as_acceptance_runtime_for_same_packet
       luna_when_all:
         - bounded_scope
         - explicit_output
         - low_ambiguity
         - repeatable_or_batch_like
         - material_aggregate_workload_benefit
+      terra_middle_when_all:
+        - bounded_scope
+        - explicit_output
+        - task_scope_and_acceptance_contract_resolved
+        - moderate_complexity_beyond_luna_or_luna_not_fit
+        - not_high_risk_or_unresolved_task_contract
+        - terra_not_assigned_as_acceptance_runtime_for_same_packet
       otherwise: selected_semantic_executor
+      selected_semantic_executor_resolution:
+        preserve_semantic_profile_as_the_task_role_contract: true
+        require_concrete_worker_runtime_from_explicit_model_domain_contract_or_eligible_execution_policy: true
+        inherit_global_is_not_dispatchable_until_resolved: true
+        if_no_eligible_concrete_runtime: block_and_report_contract_invalid
     independent_review:
-      required_when_any:
+      mandatory_for_all_delegated_packets: true
+      additional_review_triggers_when_any:
         - high_risk_or_high_consequence
         - explicit_independent_review_request
         - stronger_domain_contract_requires_review
       owner: acceptance_process_or_qualified_domain_reviewer
+      terra_qualified_owner_when_eligible: terra_qualified_reviewer
+      owner_assignment:
+        exactly_one_owner_per_packet: true
+        acceptance_runtime_must_be_distinct_from_every_execution_runtime: true
+        acceptance_runtime_must_match_the_assigned_owner_record: true
+        execution_runtime_list_source: executor_selection.execution_runtime_model_ids
+        assigned_owner_alone_decides_pass_retry_or_rollback: true
+        astra_may_coordinate_delivery_reporting_but_cannot_override_acceptance: true
+        if_executor_is_sol_use_distinct_qualified_reviewer_or_block_and_escalate: true
     no_recursive_routing: true
   user_precedence:
     order:
@@ -233,6 +409,7 @@ execution_policy:
     limits:
       - user_preferences_do_not_waive_safety_or_domain_gates
       - no_subagents_on_high_risk_keeps_applicable_checks_and_discloses_unavailable_independent_review
+      - explicit_no_subagents_or_direct_execution_precedes_model_request; keep_current_runtime_and_report_requested_model_unavailable_if_conflicting
   evidence_policy:
     completion_requires:
       - inspected_current_artifact_or_answer
@@ -258,6 +435,7 @@ execution_policy:
       - global_simplification_must_not_weaken_specialist_or_domain_constraints
       - explicit_domain_runtime_and_acceptance_constraints_remain_in_force
       - previously_known_rohs_contract_is_luna_low_only_no_alternate_and_acceptance_process
+      - terra_must_not_replace_the_rohs_luna_low_only_no_alternate_contract
       - excluded_domain_sources_are_not_read_or_validated_by_this_stack_test
   scaling:
     small_execution_workers: 1
@@ -271,9 +449,13 @@ execution_policy:
     - acceptance_process_must_apply_standards_before_delegated_acceptance
     - luna_must_not_self_accept
     - luna_is_not_universal_execution_runtime
-    - gpt_6_1_sol_must_not_execute_a_packet_that_uses_gpt_6_1_sol_for_independent_acceptance
-    - gpt_6_1_sol_complex_execution_is_limited_to_bounded_resolved_engineering_packets
-    - gpt_6_1_sol_is_not_the_fallback_for_every_luna_ineligible_task
+    - sol_must_not_execute_a_packet_that_uses_sol_for_independent_acceptance
+    - sol_complex_execution_is_limited_to_bounded_resolved_engineering_packets
+    - automatic_sol_execution_requires_luna_and_terra_not_fit; explicit_user_model_is_a_separate_domain_gated_branch
+    - sol_is_not_the_fallback_for_every_luna_ineligible_task
+    - terra_must_not_execute_a_packet_that_uses_terra_for_independent_acceptance
+    - terra_acceptance_is_disabled_until_qualification_evidence_is_recorded
+    - no_executor_may_accept_its_own_packet
     - direct_execution_is_allowed_only_when_all_direct_execution_guards_pass
     - delegated_workers_do_not_restart_routing_or_subdelegate_without_authorization
     - explicit_user_preferences_win_within_safety_and_domain_limits
@@ -286,7 +468,7 @@ execution_policy:
     - Every SDD child clones the parent dispatch_contract exactly for execution_required, runtime_overlay, and global_contract
     - An SDD child cannot change validation_tier, required_gates, required_artifacts, or acceptance_owner; no local downgrade is allowed
     - Missing or invalid parent or child dispatch_contract is contract-invalid and must escalate
-    - Implementers and reviewers return evidence or advisory recommendations only; the acceptance process alone owns final pass, retry, and rollback
+    - Implementers return evidence and advisory reviewers return recommendations; the single assigned acceptance owner alone decides final pass, retry, or rollback
 
 validation_policy:
   principle: risk-proportional-validation
@@ -613,11 +795,9 @@ global_categories:
 
 skill_overlay_catalog:
   architecture-review:
-    entrypoint: ../architecture-review/SKILL.md
-    entrypoint_resolution: relative_to_this_file
-    scorer_env: CODEX_JEV_ARCHITECTURE_SCORER
-    scorer_optional: true
-    skip_scorer_when_unset: true
+    entrypoint: .codex/skills/architecture-review/SKILL.md
+    scorer_cli: null
+    scorer_availability: optional_host_configuration
     invocation: load_before_implementation_code_diff_review_or_finalizing_qualifying_software_design
     applies_to:
       - substantive_repository_source_code_changes
@@ -680,23 +860,28 @@ precedence:
   - detect_finish_or_handoff_step
 
 hard_rules:
-  - primary values in route rules are semantic workflow owners; Astra designs the task and chooses the executor, Luna is used only when its eligibility guard passes, and acceptance follows the independent acceptance process
+  - primary values in route rules are semantic workflow owners; Astra owns routing, task boundaries, dispatch, and acceptance standards; Sol may produce a bounded technical design or implementation artifact under that contract
   - choose exactly one primary agent
   - choose zero to two support agents
   - supervisor-agent is advisory support only and never the primary executor or production worker
   - supervisor-agent must not make the final acceptance decision or replace the selected semantic executor; its recommendation cannot override that decision
   - direct low-risk execution may stay with the current model when the direct_execution guards pass and source or behavior evidence is collected
   - explicit delegation, high-risk or ambiguous work, material boundary changes, and stronger domain contracts select delegated_execution or the required specialist path
-  - delegated execution applies sol-luna-orchestration, defines Astra acceptance standards, selects a bounded executor, and sends the result to the acceptance process or the qualified domain reviewer for acceptance
+  - delegated execution applies sol-luna-orchestration, defines Astra acceptance standards, selects Luna, Terra, Sol, or the semantic fallback by eligibility, resolves semantic fallback to a concrete worker model before dispatch, and assigns exactly one eligible independent acceptance owner
   - astra_must_not_execute_delegated_work
-  - Astra owns architecture, executor selection, decomposition, and acceptance-standard definition for delegated work; direct work retains current-model responsibility for evidence and completion
+  - Astra owns route authority, task and dispatch contracts, workflow decomposition boundaries, and measurable acceptance standards; it does not own substantive technical architecture or design deliverables
+  - Sol may produce high-complexity technical analysis, architecture options, tradeoff synthesis, technical decomposition, implementation plans, or engineering work when its eligibility guard passes; it has no route, contract, dispatch, gate-waiver, or self-acceptance authority
+  - User-facing architecture, design, analysis, or implementation-plan artifacts are execution work; control-only decomposition without a produced artifact is not
   - subagent-driven-development is decomposition/child-dispatch control only; never a production runtime and never owns final acceptance
   - Every SDD child clones the parent dispatch_contract exactly for execution_required, runtime_overlay, and global_contract
   - An SDD child cannot change validation_tier, required_gates, required_artifacts, or acceptance_owner; no local downgrade is allowed
   - Missing or invalid parent or child dispatch_contract is contract-invalid and must escalate
-  - Implementers and reviewers return evidence or advisory recommendations only; the acceptance process or the qualified independent reviewer owns final acceptance when review is required
-  - Luna is eligible for low-ambiguity, repeatable/batch-like, explicit-output tasks when aggregate workload cost, latency, or throughput benefits materially; preserve selected capability and semantic roles otherwise
-  - Use GPT-6.1-Sol for bounded complex coding or agentic execution only after scope and acceptance standards are resolved; do not also assign GPT-6.1-Sol to accept the same packet
+  - Implementers return evidence and advisory reviewers return recommendations; every delegated packet has exactly one assigned acceptance owner, whose concrete runtime alone decides final acceptance
+  - Luna is eligible for low-ambiguity, repeatable/batch-like, explicit-output tasks when aggregate full-lifecycle cost, latency, or throughput benefits materially; include preparation, execution, required acceptance, expected retries/rework, and dispatch overhead
+  - Use Terra for bounded moderate-complexity technical work or named Luna retries after task scope and acceptance standards are resolved; automatic Sol execution covers high-complexity technical reasoning, design, synthesis, or implementation only when Luna and Terra are not fit and Sol is not accepting the same packet
+  - An explicit user model request is a separate branch subject to domain limits and a distinct acceptance owner; block if no distinct qualified owner is available
+  - inherit-global is not dispatchable for delegated work; resolve a concrete worker runtime or mark the packet contract-invalid
+  - Terra may accept only basic or standard delegated work after its blind qualification evidence is recorded; it cannot accept its own execution packet
   - delegated workers do not recursively route or subdelegate a bounded packet
   - choose exactly one compression policy per routed agent
   - prefer the smallest safe solution that already exists before adding new code, dependencies, or workflow stages
@@ -788,6 +973,12 @@ workflow_nodes:
       - validation-standards
       - personal-tool-evaluator
       - skill-gatekeeper
+      - project-delivery-governor
+      - brandkit
+      - stitch-design-taste
+      - minimalist-ui
+      - industrial-brutalist-ui
+      - high-end-visual-design
   - id: decomposition_dispatch
     purpose: split work when single-agent execution is not enough
     allowed_agents:
@@ -818,6 +1009,8 @@ workflow_nodes:
       - visual-qa
       - image-to-code
       - ui-ux-pro-max
+      - imagegen-frontend-web
+      - imagegen-frontend-mobile
   - id: review
     purpose: inspect implementation or process review feedback
     allowed_agents:
@@ -1311,7 +1504,7 @@ route_rules:
         - Every child clones the parent dispatch_contract exactly for execution_required, runtime_overlay, and global_contract.
         - A child cannot change validation_tier, required_gates, required_artifacts, or acceptance_owner; no local downgrade is allowed.
         - Missing or invalid parent or child dispatch_contract is contract-invalid and must escalate without applying defaults.
-        - Implementers and reviewers return evidence or advisory recommendations only; the acceptance process alone owns final pass, retry, and rollback.
+        - Implementers return evidence and advisory reviewers return recommendations; the single assigned acceptance owner alone decides final pass, retry, or rollback.
         - Carry parent/child packet context through the existing Astra–Luna task-packet handoff; do not create a child schema or runtime lane.
 
   - id: multi_agent_workflow
@@ -1764,10 +1957,10 @@ defaults:
     support: []
     execution_required: true
     execution_lane: delegated
-    runtime_agent_type: selected_semantic_agent_or_luna
-    runtime_model: inherited_or_sol_complex_or_luna_when_eligible
+    runtime_agent_type: selected_semantic_agent_or_worker
+    runtime_model: concrete_model_resolved_from_explicit_domain_or_eligible_execution_policy
     runtime_reasoning_effort: inherited_or_selected_effort
-    acceptance_owner: acceptance_process_or_qualified_independent_reviewer
+    acceptance_owner: exactly_one_acceptance_process_or_qualified_independent_reviewer
     independent_review_required: true
     workflow_node: execution
   unclear_repo_task:

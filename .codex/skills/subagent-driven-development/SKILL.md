@@ -8,7 +8,7 @@ description: Use when a decomposed plan has moderate or high complexity and incl
 Use subagents for substantial decomposed work, not small fixes.
 
 Apply the anti-overengineering ladder from
-[`ANTI_OVERENGINEERING_POLICY.md`](../using-superpowers/ANTI_OVERENGINEERING_POLICY.md)
+`.codex/skills/using-superpowers\ANTI_OVERENGINEERING_POLICY.md`
 before dispatch. Do not multiply agents when a single well-scoped execution path is enough.
 
 ## Caveman Compression
@@ -87,14 +87,16 @@ For every child handoff:
   downgrade the tier, gates, or artifacts.
 - A missing or invalid parent or child contract is `contract-invalid`: escalate
   immediately and apply no defaults.
-- The implementer/Luna returns execution evidence only. The independent acceptance process returns `pass`,
-  `retry`, and `rollback`.
+- The implementer returns execution evidence only. The single assigned acceptance owner in the dispatch contract returns `pass`, `retry`, and `rollback`; the acceptance process label names the assignment workflow, not a separate reviewer identity.
 - A child executes its bounded packet and does not restart global routing or create
   unsolicited subdelegation.
 - Keep decomposition bounded. If children share a file, dispatch those children
   serially.
 
 ## Review Budget
+
+This budget controls optional advisory reviewers only. It never removes the mandatory
+acceptance owner required for every delegated packet by the parent dispatch contract.
 
 - **Low risk:** use one implementer and manager verification; do not create a reviewer solely for ceremony.
 - **Standard risk:** use one combined reviewer for scope, correctness, and meaningful test gaps after the track completes.
@@ -109,5 +111,5 @@ For every child handoff:
 - Avoid subagents when tracks touch the same files heavily.
 - Prefer one agent over many when the same safety and quality can be achieved without parallel coordination overhead.
 - Do not trust summaries alone when behavior matters.
-- The manager agent owns recomposition and final judgment.
+- The manager agent owns recomposition, delivery integration, and reporting completion status. The single assigned acceptance owner in the dispatch contract alone decides pass/retry/rollback; the manager cannot override that decision.
 - Stop delegation when the next agent would mostly reconstruct context already held by the manager.

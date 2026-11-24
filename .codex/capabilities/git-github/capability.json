@@ -2,13 +2,12 @@
   "id": "git-github",
   "title": "Git And GitHub",
   "path": ".codex/capabilities/git-github",
-  "path_base": "repository_root",
   "purpose": "Tree node for Git and GitHub specialized skills and supporting documents.",
   "skills": [
-    ".codex/skills/git-version-management/SKILL.md"
+    ".codex/skills/git-version-management\\SKILL.md"
   ],
   "docs": [
-    ".codex/capabilities/git-github/docs/git-version-management-architecture.md"
+    ".codex/capabilities/git-github\\docs\\git-version-management-architecture.md"
   ],
   "assets": [],
   "children": []

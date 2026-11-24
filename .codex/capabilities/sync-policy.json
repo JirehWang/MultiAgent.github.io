@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "description": "Classification and cloud-sync policy. This cloud snapshot contains daily capabilities only.",
+  "description": "Repository-local inventory: two daily capabilities only. Company capability packages are not included; any future company capability requires explicit approval for each cloud sync.",
   "categories": {
     "company": {
       "label": "company",
@@ -23,5 +23,5 @@
     "unknown_context": "manual-approval-required"
   },
   "approval_rule": "Company capabilities or company-context work require explicit user approval for each cloud sync; daily capabilities may follow the sync tool default only when the work context is not company or unknown.",
-  "gate_script": "scripts\\Test-CapabilitySync.ps1"
+  "gate_script": ".codex/capabilities/scripts/Test-CapabilitySync.ps1"
 }

@@ -1,25 +1,24 @@
 # 架構審查功能實作藍圖
 
-狀態：草稿 v0.1；依本機路由與 CLI 整合更新階段進度。  
-目的：將已定義的審查流程與條件轉成最小整合方案。本機 capability 入口、工作流路由 overlay 與 Jev CLI 已存在；CI 閘門維持未啟用。第一階段的實際程式變更試行仍待進行。
+狀態：草稿 v0.1；repo 內技能與路由 overlay 已納入。
+目的：說明審查流程與尚待完成的整合工作。本 repo 包含 architecture-review 技能與路由 overlay；未附 Jev 評分器，也未啟用 CI 閘門。程式變更試行仍待進行。
 
 ## 1. 現有環境盤點
 
-已檢查的全域工作區中，大部分路由與專業審查元件已存在：
+此 repo 的可攜套件包含以下路由與專業審查元件：
 
 | 現有元件 | 目前職責與整合影響 |
 |---|---|
-| agents/workflow-router.toml | 最上層的建議路由器，負責路由、驗證層級，以及另一個用途的 Jev 路由預檢。架構審查以 `required_skill_overlays` 疊加，不取代程式執行者。 |
-| skills/using-superpowers/agent-routing-rules.yaml | 正式路由規則。API 契約審查已路由至 api-contract-governance；API 實作也會掛上該技能。保留這些 API 專屬路由。 |
-| agents/api-contract-guardian.toml | 已有跨應用程式契約與架構符合度專家。只有受影響邊界需要時才使用，不另建同職責審查者。 |
-| skills/api-contract-governance/SKILL.md | 既有契約流程，依宣告規則與程式證據回報 PASS／FAIL／UNKNOWN，並禁止將原始碼上傳到遠端 MCP。 |
-| .local-trials/jev-api/jev_client.py 與 jev_architecture_scorer.py | 無額外依賴的 client 繼續負責 HTTP 傳輸；評分器提供 stdin/stdout CLI，工作流會在符合選項與資料政策條件時呼叫，並檢查回應完整性與分數計算。 |
-| .local-trials/jev-api/jev_router.py | 選擇性全域路由預檢。應與架構選項評分器分開，不可把路由信心當成方案符合度。 |
-| .local-trials/jev-api/tests | 保留 client／router 測試，並新增 `test_jev_architecture_scorer.py`，以 stub 與 mock HTTP 邊界驗證正規化 score 契約。 |
-| capabilities/architecture-review | 本機 `SKILL.md` 入口與審查文件已存在；由全域路由 YAML 以 overlay 名稱直接載入，未新增 registry dispatch 模式。 |
-| capabilities/registry.json 與 capabilities/sync-policy.json | Capability 註冊與同步分類採明確管理。目前沒有 architecture-review 項目；依現行政策，公司或未知情境的同步需人工核准。 |
+| `.codex/agents/workflow-router.toml` | 建議路由器。架構審查透過 `required_skill_overlays` 載入，不取代程式執行者。 |
+| `.codex/skills/using-superpowers/agent-routing-rules.yaml` | 正式路由規則。API 契約路由仍獨立處理，並在相關時掛上 API 治理技能。 |
+| `.codex/agents/api-contract-guardian.toml` | 跨應用程式契約與架構符合度專家；只有受影響邊界需要時才使用。 |
+| `.codex/skills/api-contract-governance/SKILL.md` | 依宣告規則與程式證據回報 PASS／FAIL／UNKNOWN 的契約流程。 |
+| 選用 Jev 評分器與路由 adapter（未隨附） | 主機可提供核准的 adapter。路由預檢與架構選項評分需分開；未設定核准 adapter 時略過評分。 |
+| Jev CLI 測試（未隨附） | 本 repo 套件沒有 Jev client、評分器或相關測試。 |
+| `.codex/skills/architecture-review/SKILL.md` | Repo 內的技能入口與審查文件，由路由 overlay catalog 載入。 |
+| `.codex/capabilities/registry.json` 與 `.codex/capabilities/sync-policy.json` | 註冊六項 capability。architecture-review 是技能，不另列為 capability；公司或未知情境的同步需人工核准。 |
 
-實際含意是：程式碼變更會自動套用輕量架構／重用分流；符合資格且允許外部評估時，Jev CLI 會由工作流自動呼叫。任務記錄、CI 閘門與真實專案試行尚未完成。
+實際含意是：程式碼變更會自動套用輕量架構／重用分流。只有在主機設定核准 adapter 且資料政策允許時才使用 Jev；否則審查會不帶評分繼續。任務記錄、CI 閘門與真實專案試行尚未完成。
 
 ## 2. 建議的系統架構
 
@@ -114,7 +113,7 @@ v1 不需要外部資料庫。將目前審查紀錄保留在當前任務／工�
 
 ## 5. Jev 評分器的實作邊界
 
-既有通用 JevClient 負責 HTTP 傳輸。本機評分器位於 `.local-trials/jev-api/jev_architecture_scorer.py`，由架構審查入口透過 stdin/stdout CLI 呼叫，並會：
+本 repo 未包含 Jev client 或評分器。若主機另行提供核准的評分器，可實作以下 stdin/stdout 契約；本節列的是需求，不代表此 repo 已具備或驗證該功能：
 
 - 試行期間放在現有 client 旁邊，以獨立模組／函式處理，不混入 jev_router.py。
 - 僅接受正規化的 architecture-option-score.v1 請求。
@@ -132,8 +131,8 @@ Router 的選擇性 Jev 路由預檢仍是獨立呼叫，目的與 schema 都不
 | 階段 | 產出 | 進入下一階段的條件 |
 |---|---|---|
 | 0. 規格 | 現有審查格式、評分介面、工作流、結果條件與本實作藍圖。 | 使用者確認設計方向與仍待決的政策選擇。 |
-| 1. 本機 capability | 精簡的 `capabilities/architecture-review/SKILL.md` 入口、Goldfish 觸發／角色矩陣與參考文件已建立；全域路由會套用於 code changes、code reviews 及符合條件的長期軟體設計提案。Fresh-context reviewer 的端到端試行仍待完成；未加入 CI。 | 審查紀錄容易理解；角色映射能覆蓋觸發維度；決策／條件交接無缺口；誤觸 grill 的情況可接受。 |
-| 2. 本機 Jev 評分器 | 已實作於 `.local-trials/jev-api/jev_architecture_scorer.py`；mock 測試涵蓋有效分數、選項缺漏／多餘、機率錯誤、API 失敗、資料政策拒絕與既有 HTTP client 邊界。 | **本機驗證已通過：** 正規化結果符合介面；無效／不可用回應不產生分數。 |
+| 1. Repo 內技能 | `.codex/skills/architecture-review/SKILL.md` 入口、Goldfish 觸發／角色矩陣、參考文件與路由 overlay 已納入。Fresh-context reviewer 試行仍待完成；未加入 CI。 | 審查紀錄容易理解；角色映射能覆蓋觸發維度；決策／條件交接無缺口；誤觸 grill 的情況可接受。 |
+| 2. 選用 Jev 評分器 | 未隨附評分器或測試。若資料政策允許，可另外加入主機整合。 | 使用前先設定並獨立驗證主機 adapter；否則審查不帶評分繼續。 |
 | 3. Router／capability 註冊 | 已更新全域路由規則與 router prompt：一般程式變更、API 變更、bugfix、程式實作計畫、code diff 審查，以及會決定長期邊界的軟體設計提案會自動掛上架構審查 overlay。Goldfish 僅依既有 grill 門檻及角色矩陣啟動；保留原有主要執行者與 API／安全／合規領域審查，不擴充 registry dispatch schema。 | 路由政策與真實試行確認不需 grill、聚焦／完整 grill、角色映射、領域邊界及非程式任務的觸發合理。 |
 | 4. 試行 | 選一個範圍明確的 repo 試用；記錄誤判、漏判、漏掉的重用候選、時間／成本和結果審查歧異。 | 依證據調整門檻與提問；仍不自動阻擋 merge。 |
 | 5. 選擇性導入 CI | 只加入專案原生、可確定的檢查：既有測試、API schema／相容性、架構規則，以及有用的重複碼工具。語意重複判斷仍須可由人檢查。 | 專案明確採用檢查，並定義哪些失敗會阻擋 merge。 |
@@ -167,4 +166,4 @@ Router 的選擇性 Jev 路由預檢仍是獨立呼叫，目的與 schema 都不
 
 ## 9. 實作狀態
 
-本文件仍是實作計畫，不代表已啟用 CI 強制機制。全域 agent 路由目前會自動載入 architecture-review overlay；Goldfish 觸發門檻、角色映射、fresh-context 與 NOT_RUN 規則已寫入全域流程，條件符合時依 runtime 執行。Jev 條件符合且資料政策允許時會透過 CLI 呼叫。Goldfish 端到端 runtime 試行、決策紀錄持久化及 CI 閘門尚未完成。
+本文件仍是實作計畫，不代表已啟用 CI 強制機制。Repo 內包含 architecture-review 技能、Goldfish 觸發／角色政策與路由註冊；未隨附 Jev 評分器原型。Goldfish 端到端 runtime 試行、決策紀錄持久化及 CI 閘門尚未完成。

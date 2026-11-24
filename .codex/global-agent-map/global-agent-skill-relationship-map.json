@@ -1,9 +1,9 @@
 {
   "id": "global-agent-skill-relationship-map",
   "title": "Global Agent And Skill Relationship Map",
-  "purpose": "Cross-session reference map for the global agent and skill control plane.",
-  "updated": "2026-09-30",
-  "scope": "Global agents and global skills only",
+  "purpose": "Repository-local reference map for agents, skills, and routing relationships.",
+  "updated": "2026-11-24",
+  "scope": "Repository-local agents and skills",
   "source_roots": [
     ".codex/agents",
     ".codex/skills"
@@ -11,30 +11,174 @@
   "key_routing_files": [
     ".codex/agents/workflow-router.toml",
     ".codex/skills/using-superpowers/SKILL.md",
+    ".codex/skills/sol-luna-orchestration/SKILL.md",
     ".codex/skills/using-superpowers/agent-routing-rules.yaml",
     ".codex/skills/using-superpowers/AGENT_ROUTER_PROMPT.md",
     ".codex/skills/using-superpowers/COMPRESSION_POLICY_ROUTING.md",
     ".codex/skills/using-superpowers/MCP_ROUTING_POLICY.md",
-    ".codex/skills/model-routing/SKILL.md"
+    ".codex/skills/validation-standards/SKILL.md",
+    ".codex/skills/model-routing/SKILL.md",
+    ".codex/skills/personal-tool-evaluator/SKILL.md",
+    ".codex/skills/model-routing/model-registry.json",
+    ".codex/skills/model-routing/scripts/resolve_model.py"
   ],
-  "locator_note": "This file and its sibling markdown map are the workspace-local source that future sessions should use when they need the global relationship map.",
+  "locator_note": "This repository-local file and its sibling Markdown map are the sources for understanding agent and skill relationships in this checkout.",
   "primary_files": [
     ".codex/global-agent-map/README.md",
     ".codex/global-agent-map/global-agent-skill-relationship-map.md",
     ".codex/global-agent-map/global-agent-skill-relationship-map.json"
   ],
   "routing_layers": {
-    "entry": "workflow-router",
+    "entry": "astra",
+    "advisory_classifier": "workflow-router",
+    "jev_preflight": "Optional host-configured once-per-request Jev signal when credentials and data policy permit; route advice only, preserve human_review, fail open to native routing, and leave final authority with Astra.",
     "workflow_classification": "using-superpowers",
-    "profile_mapping": "model-routing"
+    "profile_mapping": "model-routing",
+    "execution_policy": ".codex/skills/using-superpowers/agent-routing-rules.yaml#execution_policy",
+    "direct_execution": "Current model for clear, bounded, low-risk work after source/input inspection and relevant verification.",
+    "delegated_execution": "sol-luna-orchestration for explicit delegation/review, high-risk or ambiguous work, material boundaries, or stronger domain contracts.",
+    "execution_runtime": "direct=current model; delegated=Luna role for eligible aggregate repeatable work, Terra role for bounded moderate-complexity technical work or named Luna retries, automatic Sol role for bounded high-complexity technical reasoning/design/synthesis/engineering after Luna and Terra are not fit and Sol is not accepting the packet, or a semantic role resolved to a concrete eligible worker runtime",
+    "execution_runtime_policy": "Direct when its guards pass; delegated executor order is explicit user model when allowed, targeted Terra retry, eligible Luna with optional reusable Terra batch preparation, Luna, Terra middle tier, Sol high-complexity technical reasoning/design/engineering, then selected semantic role with a concrete runtime. Preserve explicit user and domain constraints; block if no concrete eligible runtime resolves.",
+    "role_boundaries": {
+      "astra_control": "Astra owns route authority, task and dispatch contracts, workflow decomposition boundaries, validation gates, measurable outcome standards, dispatch state, escalation, and completion coordination; it does not author substantive delegated technical designs or implementation plans.",
+      "sol_technical_execution": "Sol may produce eligible high-complexity technical analysis, architecture options, tradeoff synthesis, technical decomposition, implementation plans, and engineering as a bounded worker; Sol cannot select/change routing or packet contracts, waive gates, dispatch children, or accept its own packet.",
+      "sol_complexity_signals": [
+        "cross_component_architecture_or_shared_contract_design",
+        "multiple_interdependent_integration_data_or_deployment_constraints",
+        "consequential_tradeoff_synthesis_across_competing_solutions",
+        "cross_component_failure_or_recovery_analysis",
+        "bounded_multi_component_or_agentic_engineering"
+      ],
+      "requires_at_least_one_sol_complexity_signal": true,
+      "technical_plan_or_design_artifact_is_execution": true,
+      "control_only_decomposition_requires_no_user_facing_technical_plan_or_design_deliverable": true
+    },
+    "luna_batch_benefit": "Estimate the full lifecycle, including preparation, Luna execution, required acceptance, expected retry/rework, and dispatch overhead; if it cannot be estimated, do not assume Luna is cheaper.",
+    "acceptance_owner": "direct=current model; every delegated packet gets exactly one independent owner. The acceptance_process label means the assignment workflow and defaults to Sol when Sol did not execute; qualified Terra can replace it only for eligible basic/standard work after blind qualification; otherwise assign a qualified domain reviewer when required.",
+    "acceptance_authority": "The assigned runtime or named qualified domain reviewer alone decides pass/retry/rollback; Astra coordinates delivery reporting but cannot override. If Sol executes and no distinct qualified reviewer is available, block dispatch and escalate.",
+    "acceptance_runtime": "Sol role/high is the default; Terra role/high is disabled until qualification evidence is recorded and is limited to basic/standard work",
+    "model_effort_policy": "agent-routing-rules.yaml#model_effort_policy; role targets resolve through model-registry.json. Astra route/contract/dispatch control medium, Luna medium, Terra middle technical execution medium, eligible high-complexity Sol reasoning/design/engineering medium, qualified Terra acceptance high only for basic/standard work, otherwise Sol-role acceptance high; low/medium/high/max supported; explicit supported user choices win within safety and domain contracts",
+    "terra_acceptance_qualification": {
+      "status": "pending",
+      "enabled_by_default": false,
+      "required_evidence": [
+        "blind representative acceptance set",
+        "fixed rubric and false-accept threshold declared before evaluation",
+        "independent scoring against known outcomes",
+        "recorded eligible validation tiers",
+        "reviewer-owner signoff"
+      ],
+      "eligible_tiers": [
+        "basic",
+        "standard"
+      ],
+      "same_executor_may_accept": false
+    },
+    "compatibility_role_aliases": {
+      "root_sol": "astra",
+      "sol_control_plane": "astra_control_plane"
+    },
+    "runtime_boundary": "Explicit user model requests use a separate domain-gated branch unless a higher-precedence no-subagents/direct preference conflicts; then keep the current runtime and report the model unavailable. No-subagent high-risk work retains applicable checks and discloses unavailable independent review.",
+    "sdd_child_packet_policy": {
+      "semantic_profile": "architect-deep supplies the semantic architecture and decomposition role for subagent-driven-development; it does not pin a runtime model or effort.",
+      "dispatch_contract": "Child clones the parent dispatch_contract exactly for execution_required, runtime_overlay, and global_contract.",
+      "runtime_lane": "No separate child runtime lane; use the inherited delegated Luna/Terra/Sol/semantic overlay. Sol can execute eligible high-complexity technical design/planning artifacts; resolve a concrete eligible worker model before dispatch.",
+      "contract_failure": "Missing or invalid parent or child contract is contract-invalid; escalate; do not apply defaults."
+    },
+    "validation_policy": ".codex/skills/using-superpowers/agent-routing-rules.yaml#validation_policy",
+    "validation_tier_normalization": ".codex/skills/using-superpowers/agent-routing-rules.yaml#validation_tier_normalization",
+    "architecture_review": "Required for substantive code changes, code-diff reviews, and qualifying long-lived software-design proposals. Goldfish uses the existing 0-2/no-grill, 3-5/focused, 6-10/full thresholds or an explicit independent design-review request; triggered reviews use baseline Zoom Out, Comprehension, and Design Critic fresh-context read-only lenses plus conditional roles selected by impact dimension and artifact requirements, while API/security/compliance checks remain separate domain gates.",
+    "stage_contracts": ".codex/skills/using-superpowers/agent-routing-rules.yaml#stage_contracts",
+    "supply_chain_policy": ".codex/skills/using-superpowers/agent-routing-rules.yaml#supply_chain_policy",
+    "evidence_policy": ".codex/skills/using-superpowers/agent-routing-rules.yaml#execution_policy.evidence_policy",
+    "domain_contract_precedence": ".codex/skills/using-superpowers/agent-routing-rules.yaml#execution_policy.domain_contract_precedence",
+    "personal_global_adoption": "personal-tool-evaluator primary; skill-gatekeeper mandatory support for third-party proposals",
+    "presentation_layout_overlay": "ppt-layout-reasoning loaded before slide planning or editing; doc-ops remains the primary presentation execution owner",
+    "model_registry": ".codex/skills/model-routing/model-registry.json",
+    "model_resolution": ".codex/skills/model-routing/scripts/resolve_model.py"
+  },
+  "personal_global_adoption": {
+    "primary": "personal-tool-evaluator",
+    "third_party_support": "skill-gatekeeper",
+    "decision_semantics": {
+      "YES": "May continue only to a separately requested global action.",
+      "TRY LOCALLY FIRST": "Restrict to project, local, or sandbox scope.",
+      "NO": "Stop global adoption until explicit user override or materially new evidence."
+    },
+    "exclusions": [
+      "ordinary usage help",
+      "documentation",
+      "debugging",
+      "project-local dependency installation without global promotion"
+    ]
+  },
+  "skill_overlays": {
+    "api-contract-governance": {
+      "primary_owner": "api-contract-guardian",
+      "load_before": [
+        "cross-app API changes",
+        "endpoint or payload drift reviews",
+        "architecture conformance reviews"
+      ],
+      "domain_signals": [
+        "api-contract",
+        "endpoint-drift",
+        "cross-platform-api",
+        "architecture-conformance",
+        "contract-compatibility"
+      ],
+      "artifact_types": [
+        "api-contract",
+        "architecture-review",
+        "integration-review",
+        "repo-map",
+        "code",
+        "implementation"
+      ],
+      "reference_projects_are_dependencies": false
+    },
+    "ppt-layout-reasoning": {
+      "primary_owner": "doc-ops",
+      "load_before": [
+        "slide planning",
+        "slide editing",
+        "slide review"
+      ],
+      "domain_signals": [
+        "ppt",
+        "pptx",
+        "powerpoint",
+        "presentation",
+        "slide-deck",
+        "slide-layout",
+        "slide-design",
+        "presentation-layout",
+        "presentation-design",
+        "ppt-layout",
+        "native-shape",
+        "diagram-layout",
+        "slide-review"
+      ],
+      "artifact_types": [
+        "presentation",
+        "slide-deck",
+        "pptx",
+        "ppt-layout",
+        "presentation-design",
+        "slide-review"
+      ],
+      "reference_projects_are_dependencies": false
+    }
   },
   "agent_families": {
     "workflow-router": [
       "using-superpowers",
-      "model-routing"
+      "model-routing",
+      "sol-luna-orchestration"
     ],
     "general-light": [
-      "tiny fast-track work"
+      "tiny fast-track work",
+      "personal-global tool-fit evaluation"
     ],
     "code-worker": [
       "test-driven-development",
@@ -45,10 +189,13 @@
       "multi-agent-systems-architect",
       "subagent-driven-development",
       "dispatching-parallel-agents",
-      "oss-solution-scout"
+      "oss-solution-scout",
+      "validation-standards"
     ],
     "api-contract-guardian": [
-      "api-contract-governance"
+      "api-contract-governance",
+      "cross-app API contract checks",
+      "graph-based architecture conformance"
     ],
     "debug-reviewer": [
       "systematic-debugging",
@@ -62,22 +209,39 @@
       "web-design-polish",
       "visual-qa",
       "image-to-code",
-      "ui-ux-pro-max"
+      "ui-ux-pro-max",
+      "minimalist-ui",
+      "industrial-brutalist-ui",
+      "high-end-visual-design",
+      "stitch-design-taste",
+      "hallmark",
+      "gsap-core",
+      "gsap-react",
+      "gsap-frameworks",
+      "gsap-performance",
+      "gsap-plugins",
+      "gsap-scrolltrigger",
+      "gsap-timeline",
+      "gsap-utils"
     ],
     "creative-visual": [
-      "brandkit"
+      "brandkit",
+      "imagegen-frontend-web",
+      "imagegen-frontend-mobile"
     ],
     "doc-ops": [
       "documents",
       "spreadsheets",
       "presentations",
-      "pdf"
+      "pdf",
+      "ppt-layout-reasoning"
     ],
     "prompt-planner": [
       "prompt-engineer",
       "writing-skills",
       "writing-plans",
-      "brainstorming"
+      "brainstorming",
+      "validation-standards"
     ],
     "compliance-deep": [
       "compliance work"
@@ -88,7 +252,8 @@
     "skill-gatekeeper": [
       "skill intake",
       "mcp intake",
-      "install trust"
+      "install trust",
+      "third-party personal-global trust support"
     ],
     "security-auditor": [
       "security audit",
@@ -110,6 +275,11 @@
       "plan-vs-actual review",
       "trajectory QA",
       "completion gating"
+    ],
+    "project-delivery-governor": [
+      "governed multi-stage delivery ownership",
+      "task-wall and blocker state",
+      "architecture SSOT and state-gate promotion"
     ]
   }
 }

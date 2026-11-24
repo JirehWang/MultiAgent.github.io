@@ -1,18 +1,14 @@
-# Global Agent Relationship Map
+# Agent Relationship Map
 
-This directory stores the workspace-local copy of the global agent and skill relationship map.
+This directory contains the repository-local map of agents and skills under .codex/.
 
-Purpose:
-- document how the global router, agent profiles, and installed skills relate to each other
-- give future sessions a stable place to look when they need the "global relationship map"
-- keep a human-readable map and a machine-readable manifest side by side
+## Routing sources
 
-Source inputs:
-- `.codex/agents`
-- `.codex/skills`
+- Agents: .codex/agents/
+- Skills and routing rules: .codex/skills/
+- Machine-readable map: .codex/global-agent-map/global-agent-skill-relationship-map.json
+- Human-readable map: .codex/global-agent-map/global-agent-skill-relationship-map.md
 
-Primary files:
-- `global-agent-skill-relationship-map.md`
-- `global-agent-skill-relationship-map.json`
+Read paths from the repository root. Links inside Markdown files may be relative to their containing file. Host configuration, user profiles, junctions, caches, sessions, and runtime model selections are outside this package.
 
-This map is intended for cross-session reuse. If the global agents or global skills change, refresh both files together.
+When agent or skill routing changes, update the JSON manifest and Markdown map together. The map documents repository content; it does not claim which model or runtime a host session selected.

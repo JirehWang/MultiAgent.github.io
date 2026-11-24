@@ -5,37 +5,42 @@ description: Use after using-superpowers has classified a task and chosen the wo
 
 # Model Routing
 
-Use this skill after `using-superpowers` has made the workflow decision. `using-superpowers`
-owns intent classification, primary/support selection, and the next workflow node.
-`model-routing` resolves the semantic role and applies the runtime policy from
-`agent-routing-rules.yaml`.
+After `using-superpowers` selects the workflow, apply `agent-routing-rules.yaml`.
+[`model-registry.json`](model-registry.json) owns roles/capabilities; before delegated
+dispatch, run `scripts/resolve_model.py`, record ID/catalog time, and block stale or
+incompatible catalogs. Technical plans count as execution: Astra controls dispatch; Sol may
+execute eligible high-complexity work after Luna/Terra do not fit and a policy signal is named.
 
 ## Semantic role and runtime split
 
-Treat semantic profile and execution runtime as separate decisions.
-
 1. Select the profile that best fits the artifact and domain contract.
 2. Preserve its instructions, constraints, and verification expectations.
-3. For a clear low-risk route, keep execution with the current model and apply the
-   direct evidence checks in the canonical YAML.
-4. For explicit delegation or review, high-risk or ambiguous work, material boundaries,
-   or a stronger domain contract, apply `sol-luna-orchestration` and its packet. Astra
-   controls the handoff; the selected executor works; the acceptance process (GPT-6.1-Sol) or the qualified
-   domain reviewer independently accepts when required.
+3. For a clear low-risk route with no explicit model request, keep execution with the current model and apply the
+   direct evidence checks in the canonical YAML. If no-subagents/direct execution conflicts with the model request, retain the current runtime and report the limitation.
+4. For explicit delegation, review, or model requests, high-risk or ambiguous work, material
+   boundaries, or a stronger domain contract, apply `sol-luna-orchestration` and its packet. Astra
+   controls the handoff; the selected executor works; every delegated packet has exactly
+   one independent acceptance owner. The `acceptance_process` label means the assignment
+   workflow, whose default decision maker is Sol; a qualified domain reviewer may
+   be assigned instead when needed. The assigned owner alone decides pass/retry/rollback.
 
-Luna is eligible when scope and output are explicit, ambiguity is low, the work is
-repeatable or batch-like, and aggregate volume creates a material cost, latency, or
-throughput benefit. Use GPT-6.1-Sol for bounded complex coding or agentic execution only
-after architecture and acceptance standards are settled, and only when GPT-6.1-Sol will
-not independently accept that same packet. Otherwise retain the selected semantic
-executor. Delegated workers do not recursively reroute.
+Luna is eligible when scope/output are explicit, ambiguity is low, work is repeatable or
+batch-like, and aggregate volume materially improves cost, latency, or throughput. Terra is
+the middle tier for bounded moderate work beyond Luna and targeted retries after named Luna
+acceptance failures. Terra batch preparation must include preparation, Luna execution,
+required acceptance, expected retry/rework, and dispatch overhead in a full-lifecycle estimate;
+if the estimate is unavailable, do not assume Luna is cheaper. Explicit Sol requests take a
+separate domain-gated branch with a distinct qualified acceptance owner. Automatic Sol handles
+high-complexity technical reasoning, architecture, synthesis, or engineering after Luna and
+Terra are not fit, a policy signal is named, and the task contract is resolved; Sol cannot accept its packet. Terra acceptance remains disabled pending
+qualification and is limited to basic/standard work. Otherwise preserve the semantic profile
+and resolve a concrete eligible worker runtime before dispatch; `inherit-global` is not
+dispatchable, and unresolved runtime means `contract-invalid`. Delegated workers do not reroute.
 
-Use the canonical `model_effort_policy` in `using-superpowers/agent-routing-rules.yaml`.
-Astra is the control/planning/evaluation role (medium default), Luna is the repeatable
-work executor (medium default), GPT-6.1-Sol may execute bounded complex engineering
-(medium default), Independent acceptance uses GPT-6.1-Sol at high
-default effort. All support low, medium, high, and max. Explicit supported user effort choices
-win within safety and domain contracts; packet effort is never silently lowered.
+Use `using-superpowers/agent-routing-rules.yaml#model_effort_policy`: Astra coordination,
+Luna and Terra execution, and automatic Sol execution default to medium; qualified Terra
+acceptance and the default acceptance runtime use high effort. All support low/medium/high/max;
+explicit supported user effort wins within safety/domain contracts.
 
 ## Shared Profiles
 
@@ -44,11 +49,12 @@ Each installed profile lives under `references/agent-profiles/<agent>/`:
 - `SKILL.md`: the agent family's responsibility and trigger shape.
 - `MODEL.md`: a reminder that profiles do not pin a runtime model or reasoning effort.
 
-Choose the semantic profile first. Resolve model and reasoning effort only from
-`using-superpowers/agent-routing-rules.yaml#model_effort_policy`, the selected route, and
-any explicit user model or effort request. Direct work inherits the current model;
-delegated work follows the inherited `dispatch_contract`. Agent TOML and profile files
-must not assign or override a runtime model or reasoning effort.
+Choose the semantic profile first. Resolve model role and effort from the canonical policy,
+route, and user request. Direct work inherits the current model; an explicit model request
+uses the delegated branch unless higher-precedence no-subagents/direct preference conflicts,
+then keep the current runtime and report the requested model unavailable. Delegated work
+requires a concrete worker runtime in `dispatch_contract` before dispatch.
+Agent TOML and profile files must not pin model or effort.
 
 ## Profile Map
 
@@ -67,6 +73,7 @@ must not assign or override a runtime model or reasoning effort.
 | `regulation-lookup-comparator`, compliance, customer-control comparison | `compliance-deep` |
 | `email-intelligence-engineer`, MIME/thread extraction | `extractor` |
 | `supervisor-agent`, AWU governance, plan-vs-actual review, trajectory QA, completion gating | `supervisor-agent` |
+| `project-delivery-governor` and governed multi-stage delivery ownership | `project-delivery-governor` |
 | Personal-global tool, CLI, SDK/library, skill, plugin, agent bundle, MCP server, app connector, or extension fit/adoption decision (`personal-tool-evaluator`) | `general-light` |
 | Pure third-party skill, MCP, prompt-pack, extension trust/security intake | `skill-gatekeeper` |
 | Security audit, vulnerability review, exploitability, auth/session review, appsec | `security-auditor` |

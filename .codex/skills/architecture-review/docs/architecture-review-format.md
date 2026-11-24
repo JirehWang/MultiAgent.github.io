@@ -98,7 +98,7 @@ Typical decision dimensions are outcome and scope; existing owner versus a new o
 
 - Keep the architecture impact score in Section 2 separate from confidence in a design option. The impact score selects grill depth; an option-confidence signal is supporting evidence for choosing among directions.
 - The draft option-scoring interface is documented in [jev-option-scoring-interface.md](jev-option-scoring-interface.md). It defines a 0–4 option-fit score, 0–1 confidence in that score, and the distribution across score levels. Preserve these as separate signals.
-- A dedicated local scorer exists at `.local-trials/jev-api/jev_architecture_scorer.py` and is automatically invoked by the workflow when eligible options and data-policy conditions are met. If it is ineligible, blocked, unavailable, or returns an invalid response, record option scoring as **Unavailable**. The separate routing adapter's confidence is not a design score; never relabel it or invent a Jev score.
+- A Jev scorer is an optional host integration and is not bundled here. Invoke it only when the host has configured an approved CLI and the data policy permits sending a sanitized summary. Otherwise record option scoring as **Unavailable** and continue the review without scores. The separate routing adapter's confidence is not a design score; never relabel it or invent a Jev score.
 - Jev does not return repository-grounded rationale in this interface. The local reviewer supplies rationale and uncertainties from inspected evidence, labeled as local analysis. Jev results remain advisory and do not approve a design or replace the user's choice.
 
 ### Option template

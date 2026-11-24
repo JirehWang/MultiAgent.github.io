@@ -129,23 +129,11 @@ Astra 的責任是 `frame → select executor → define standards`：先界定�
 
 ## 能力註冊與資料邊界
 
-目前 repository 的 capability registry 登錄的是兩個 `daily` 能力：
+目前 repository 的 capability registry 只登錄兩個 daily 能力：
 
-- `git-github`：Git、GitHub、branch、commit、PR、release 與 version flow。
-- `bible-devotional`：經文研究、釋經、神學整合、靈性操練、討論設計與相關投影片流程。
+- git-github、bible-devotional：daily 能力，可在非 company、非 unknown context 下依預設政策同步。
 
-同步政策位於 [sync-policy.json](.codex/capabilities/sync-policy.json)：`daily` 能力可依預設同步；company context 或 company capabilities 必須逐次取得明確批准；unknown context 不得自動放行。能力 registry 是分類與路由的 metadata，不代表任何私有資料已經被同步。
-
-平台可提供的 MCP 會依工作形狀選擇：
-
-- GitHub：remote repository、PR、issue、release 與 workflow run。
-- Context7：最新 framework、package 或 API 文件。
-- Codebase Memory：專案地圖、模組邊界與架構記憶。
-- MarkItDown／NotebookLM：文件轉換或多來源研究整理。
-- Node REPL：JavaScript 執行或瀏覽器連接支援。
-
-這些整合都是 optional。啟用時只使用對正確性有實質幫助的工具；若 MCP 不存在，工作流必須退回 repository search、source inspection 與可用的本地檢查，不得因此阻塞。認證、MCP server 設定、session、cache、SQLite、日誌、附件與公司產物都留在主機或適當的私有位置，不進 Git。
-
+company capability packages 不包含在此 repository snapshot。同步政策位於 [sync-policy.json](.codex/capabilities/sync-policy.json)；若日後新增 company capability，或情境屬於 company／unknown，同步前都需明確核准。請從 repository root 執行 [.codex/capabilities/scripts/Test-CapabilitySync.ps1](.codex/capabilities/scripts/Test-CapabilitySync.ps1)。
 ## 快速開始
 
 ```powershell

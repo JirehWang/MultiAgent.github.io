@@ -23,6 +23,13 @@ Note:
   applicable checks and records the unavailable independent review.
 - A delegated worker executes its bounded packet and does not recursively reroute or
   create unsolicited subdelegation.
+- Astra owns route authority, packet contracts, validation gates, dispatch, and
+  completion coordination. It does not author substantive delegated technical designs.
+- Sol may execute a bounded, high-complexity technical analysis, architecture,
+  tradeoff synthesis, technical decomposition plan, or engineering packet when Luna and
+  Terra are not fit. Sol cannot change routing/contracts or accept its own work.
+- A user-facing architecture, analysis, or technical plan is execution work; child-packet
+  decomposition is control-only only when it produces no technical plan/design deliverable.
 
 ## Global Agent Categories
 
@@ -115,7 +122,7 @@ Note:
 - `subagent-driven-development` is decomposition/child-dispatch control only; never a production runtime or final acceptance decision owner.
 - Every child clones the parent `dispatch_contract` exactly for `execution_required`, `runtime_overlay`, and `global_contract`.
 - A child cannot change `validation_tier`, `required_gates`, `required_artifacts`, or `acceptance_owner`; no local downgrade is allowed. Missing or invalid parent or child `dispatch_contract` is `contract-invalid` and must be escalated.
-- Implementers and reviewers return evidence or advisory recommendations only; the acceptance process alone owns final `pass`, `retry`, and `rollback`.
+- Implementers return evidence and advisory reviewers return recommendations; exactly one assigned acceptance owner alone decides final `pass`, `retry`, or `rollback`. The acceptance process is the assignment workflow, whose default decision runtime is Sol when Sol did not execute.
 - Parent/child packet context uses the existing task-packet schema and handoff; do not create a child schema or runtime lane.
 
 ### Execution

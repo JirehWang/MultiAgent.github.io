@@ -725,11 +725,10 @@ Final visual QA worker responsibilities:
 - return a compact result: `visual_qa=pass` or `visual_qa=fail`, plus row-specific repair notes when failing
 - do not edit files, queue repairs, package, or clean up
 
-Model choice for workers:
+Worker runtime:
 
-- Prefer a smaller capable model for brand discovery, since it returns a compact research brief rather than doing orchestration.
-- Prefer a smaller capable model for visual workers, such as `gpt-5.4-mini` with medium reasoning, when model override is available.
-- Use the parent/default model only for orchestration or when a smaller worker model is unavailable.
+- Do not choose a model or reasoning effort in this skill. Inherit both from the canonical route and the dispatch contract.
+- Keep brand discovery and visual QA as bounded worker roles; the router selects their runtime according to scope, risk, and aggregate workload.
 - Dynamically keep up to three generation workers active while at least three independent jobs are ready and capacity permits; backfill slots as workers finish. Use fewer workers when dependencies expose fewer jobs. Run final visual QA as a single worker after deterministic image processing. Close workers after their result has been consumed.
 - Once `look-cardinals` passes, start row 9 immediately. Start row 10 only after row 9 has passed deterministic registration, post-registration edge, semantic, and continuity QA; give row 10 the completed row 9 strip as continuity evidence.
 

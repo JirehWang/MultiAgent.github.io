@@ -3,31 +3,40 @@ param(
     [Parameter(Mandatory = $true)]
     [string[]]$Capability,
 
-    [switch]$CompanyContext,
+    [Parameter(Mandatory = $true)]
+    [ValidateSet('daily', 'company', 'unknown')]
+    [string]$Context,
 
     [switch]$Approved
 )
 
+$ErrorActionPreference = 'Stop'
 $policyPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'sync-policy.json'
 if (-not (Test-Path -LiteralPath $policyPath)) {
-    Write-Error "Capability sync policy not found: $policyPath"
+    Write-Error 'Capability sync policy not found.'
     exit 3
 }
 
 $policy = Get-Content -LiteralPath $policyPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $blocked = @()
+$unknownCapabilities = @()
 
 foreach ($capabilityId in $Capability) {
     $property = $policy.capabilities.PSObject.Properties[$capabilityId]
     if ($null -eq $property) {
-        $blocked += "$capabilityId (unknown capability)"
+        $unknownCapabilities += $capabilityId
         continue
     }
 
     $category = [string]$property.Value
-    if ($category -eq 'company' -or $CompanyContext) {
-        $blocked += "$capabilityId ($category)"
+    if ($category -eq 'company' -or $Context -in @('company', 'unknown')) {
+        $blocked += "$capabilityId ($category; context=$Context)"
     }
+}
+
+if ($unknownCapabilities.Count -gt 0) {
+    Write-Error ("Unknown capability IDs are never allowed: " + ($unknownCapabilities -join ', '))
+    exit 3
 }
 
 if ($blocked.Count -gt 0 -and -not $Approved) {

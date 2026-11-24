@@ -1,7 +1,7 @@
 # Jev 架構選項評分介面
 
 狀態：草稿 v0.1  
-範圍：定義介面契約。本機評分器已實作於 `.local-trials/jev-api/jev_architecture_scorer.py`，由架構審查工作流在符合資格與資料政策時自動呼叫。
+範圍：定義介面契約。本 repository 未內附評分 CLI；此介面供選用的主機工具參考。
 
 ## 1. 目的
 

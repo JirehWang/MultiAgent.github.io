@@ -5,91 +5,104 @@ description: Use when starting a substantive task or choosing between a lightwei
 
 # Superpowers Router
 
-Choose the lowest-cost tier that protects correctness. Escalate only from observed risk; do not infer complexity from task count or from an optional architecture.
+Choose the smallest workflow that protects correctness. The canonical routing YAML is
+the detailed policy source. Apply `ANTI_OVERENGINEERING_POLICY.md` before adding
+dependencies, abstractions, agents, or workflow stages.
 
-Apply the anti-overengineering ladder in `ANTI_OVERENGINEERING_POLICY.md` before adding dependencies, abstractions, agents, or workflow stages.
+## Route shape
 
-## Fast-Track
+1. Identify the artifact, domain signals, and workflow node; check for a narrow specialist.
+2. Honor explicit model, delegation, review, or no-subagent preferences within stronger
+   safety and domain rules.
+3. Choose one semantic primary, up to two supports, a compression policy, and the next
+   workflow node; normalize the validation tier after route selection.
+4. For substantive code changes/reviews and long-lived software design, load the
+   `architecture-review` overlay before implementation/finalizing design. It begins with
+   impact/reuse triage; Goldfish is read-only and runs only at the existing grill threshold
+   or on explicit independent review. Use the baseline Zoom Out, Comprehension, and Design
+   Critic lenses, then only conditional roles matched by impact and artifact requirements.
+   Goldfish does not replace the production executor or acceptance owner.
+5. For substantive routing, `workflow-router` may call Jev once when configured; Jev is
+   advisory, fail-open, and never replaces native rules or Astra's final route authority.
+6. Verify the result against the applicable evidence scope before reporting completion.
 
-Use for questions, context gathering, mechanical cleanup, and small obvious edits with a narrow verification surface.
+`execution_required: false` is for clarification, routing, child-packet decomposition with no
+user-facing technical plan/design, approval/rejection, verification judgment, or status. A substantive
+technical plan, architecture, analysis, or other work product requires execution.
 
-- Stay single-agent.
-- Load at most one narrow specialist unless the user explicitly requests another.
-- Skip brainstorming and planning when the requested direction is already clear.
-- Run focused verification for edits.
+## Direct execution
 
-## Standard
+Clear, bounded, low-risk work may stay with the current model. Explicit model requests use
+the delegated model branch unless higher-precedence no-subagents/direct execution conflicts;
+then keep the current runtime and report the limitation. Inspect sources or inputs, verify
+the result, and tie evidence to the current artifact, environment, dependencies, and scope.
+Independent review is not required by default. Route directly only when risk, ambiguity,
+cross-boundary impact, and domain rules allow; an explicit no-subagents preference keeps
+execution local, with safeguards preserved and any unavailable review disclosed.
 
-Use for normal features and bug fixes when intent is clear but implementation or verification needs care.
+## Delegated execution
 
-- Stay single-agent by default.
-- Use the narrow domain specialist plus the minimum process skill, such as TDD or systematic debugging.
-- Write a compact plan only when sequencing or cross-file coordination is material.
-- Prefer one integrated review or verification pass over per-step reviewers.
+Use `sol-luna-orchestration` when delegation, review, a model, risk, ambiguity, boundary, or domain rules require it. Astra owns route, packet/gates, outcome standards, and dispatch; it
+does not author delegated technical design or plans. Sol may produce eligible high-complexity
+architecture, analysis, synthesis, decomposition, or engineering after Luna/Terra do not fit and a policy signal is named.
+Each packet has one independent acceptance owner; `acceptance_process` defaults to Sol
+when Sol did not execute. Qualified Terra may replace it only for eligible basic/standard work
+after blind qualification and if Terra did not execute or assist.
 
-## Governed
+Use Luna for eligible repeatable volume only when full-lifecycle benefit is material after
+preparation, execution, required acceptance, expected retries/rework, and dispatch overhead.
+Terra handles bounded moderate work or a named Luna retry; reusable batch prep needs a
+supporting full-lifecycle estimate. Automatic Sol handles eligible high-complexity technical
+reasoning, design, synthesis, or engineering after Luna and Terra do not fit. An explicit
+model request is a separate domain-gated branch. Otherwise preserve the semantic
+role and resolve it to a concrete eligible worker model before dispatch; if unresolved,
+mark `contract-invalid` and escalate. If Sol executed and no distinct qualified reviewer
+is available, block dispatch. Delegated workers do not reroute or self-accept.
 
-Use only when two or more material complexity signals apply:
+Resolve delegated roles with `model-routing/scripts/resolve_model.py`; record ID/time and block stale or incompatible catalogs.
 
-- multiple subsystems or responsibility boundaries
-- meaningful dependencies between stages
-- unresolved design choice or high uncertainty
-- broad verification across code, tests, UI, security, or data flow
-- context volume too large for one focused execution path
-- high consequence of failure
+## Validation ladder
 
-Decompose first. Use subagents only when context isolation improves quality and file overlap is low. For large work, dispatch by stage and keep about 3-4 agents active including the manager.
+Assign the lowest tier covering observed risk:
 
-## Routing
+- `basic`: simple questions, documentation, and mechanical edits; basic correctness.
+- `standard`: narrow behavior changes; lightweight SDD, the strongest practical test, and
+  completion verification.
+- `multi_stage`: multiple modules, APIs, persistence, journeys, or services; SDD,
+  applicable DDD/BDD, tests, integration/E2E, and completion verification.
+- `high_risk`: payment, authorization, compliance, regulated data, security, or high
+  consequence; SDD → DDD → BDD → TDD plus review and domain gates.
 
-1. Identify the artifact and domain.
-2. Choose Fast-Track, Standard, or Governed.
-3. Check the capability registry when a narrow specialist may exist.
-4. Choose exactly one primary owner and zero to two support skills.
-5. Load only the next skill needed; do not preload a future workflow chain.
-6. Set verification proportional to risk.
+Normalize with `high_risk > multi_stage > standard > basic`. Never skip a required gate;
+record gaps, remaining risk, and escalation owner. Use `validation-standards` for
+multi-stage/high-risk contracts. Keep the adapter tool-neutral, pin approved references,
+preserve notices, and review third-party extensions. Use Antigravity only when requested.
 
-Before assigning substantive execution to Codex or a subagent, check whether the work matches the Antigravity Delegation Policy. Route self-contained, repetitive, low-risk exploration, extraction, testing, or clearly specified edits to Antigravity CLI when this reduces context or token cost. Keep planning, architecture, high-stakes judgment, destructive actions, ambiguous requirements, final review, and completion verification in Codex. Delegation does not remove the Codex verification gate.
+## Specialist and trust boundaries
 
-Whenever Antigravity is selected, its mandatory preflight is: run `agy auth login`, run `agy models` and confirm the selected model is available, then dispatch with `agy ... -p "<task prompt>"`. The prompt must be passed with `-p`/`--print`, never as a positional argument. A failed login, unavailable model, or help-text response is a dispatch failure and must be corrected before work proceeds.
+Capability matches add overlays without replacing the global skill pool. Stronger domain
+contracts override global defaults; preserve runtime and acceptance limits, including the
+known RoHS Luna-low-only, no-alternate, and independent acceptance requirements.
 
-Common routes:
+Route personal-global tool, skill, plugin, agent, MCP, SDK, or connector adoption to
+`personal-tool-evaluator`; add `skill-gatekeeper` for third-party proposals. A `YES` only
+permits a separately requested global action, `TRY LOCALLY FIRST` stays local, and `NO`
+stops adoption pending explicit override or new evidence.
 
-- unclear creative direction -> `brainstorming`
-- implementation plan genuinely needed -> `writing-plans`
-- approved plan -> `executing-plans`
-- practical behavior change -> `test-driven-development`
-- unexplained failure -> `systematic-debugging`
-- completion claim -> `verification-before-completion`
-- complex isolatable tracks -> `subagent-driven-development`
-- third-party extension intake -> `skill-gatekeeper`
-- security or trust-boundary audit -> `security-auditor`
-- governed project task walls or state gates -> `project-delivery-governor`
+## Evidence and references
 
-Use the required routing references only for Governed work or real agent-selection ambiguity:
+Reuse evidence only while artifact/digest, environment/dependencies, scope, completeness,
+and applicability are unchanged. Changed or incomplete evidence, a new symptom, or a
+scope mismatch requires the relevant checks again; a message or handoff alone does not.
 
-- `agent-routing-rules.yaml`
-- `AGENT_ROUTER_PROMPT.md`
-- `COMPRESSION_POLICY_ROUTING.md`
-- `MCP_ROUTING_POLICY.md`
-- `SPECIALIZED_CAPABILITY_DISCOVERY.md`
+Read `agent-routing-rules.yaml` for routing, runtime, risk, evidence, and domain rules;
+read `AGENT_ROUTER_PROMPT.md` for the classifier contract; read `LANGGRAPH_AGENT_ROUTING.md`
+only when node boundaries are unclear. Model and effort defaults come from
+`agent-routing-rules.yaml#model_effort_policy`; record the concrete model, effort, and
+reason in delegated packets.
 
-Use `LANGGRAPH_AGENT_ROUTING.md` only when workflow topology is unclear.
-
-## Delegation Budget
-
-- Do not trigger subagents from task count alone.
-- Do not delegate work that is cheaper to complete in the current context.
-- Delegated implementers execute their brief; they do not restart brainstorming, planning, or delegation.
-- Use one combined reviewer for standard-risk delegated work.
-- Reserve multiple review perspectives for high-risk boundaries.
-- Allow one automatic re-review per finding set; then the manager adjudicates or asks the user.
-
-## Rules
-
-- User instructions override skill defaults.
-- Prefer reuse, native features, and local edits over new structure.
-- Do not reduce safety, validation, accessibility, or essential verification to save tokens.
-- Questions and tiny edits do not become Governed work merely because skills exist.
-- Announce a skill only when it causes a material action or pause.
-- Keep routing notes short; keep final user explanations complete where tradeoffs matter.
+Common next skills: `brainstorming` for unclear creative direction, `writing-plans` for a
+needed plan, `test-driven-development` for behavior changes, `systematic-debugging` for
+unexplained failures, `verification-before-completion` for completion proof, and
+`subagent-driven-development` only for bounded decomposition. Do not reduce safety,
+validation, accessibility, or essential verification to save context.

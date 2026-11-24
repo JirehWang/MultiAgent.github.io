@@ -1,32 +1,24 @@
-# Capabilities Tree
+# Capabilities
 
-This directory is the global capability registry for specialized skills, related docs, and future assets.
+This repository registers two daily capabilities. Company capability packages are not included in this repository snapshot. Reusable skill packages remain under .codex/skills/.
 
-## Classification and sync policy
+## Classification and cloud sync
 
-Capabilities are classified in `sync-policy.json`:
+.codex/capabilities/registry.json describes capability routing. sync-policy.json controls cloud sync:
 
-- `company`: company-use material; cloud sync is blocked unless the user explicitly approves that sync.
-- `daily`: daily-use material; cloud sync is allowed by default.
+- daily entries may follow the default cloud-sync policy only outside company or unknown context.
+- if a company capability is added later, it requires explicit user approval for each cloud sync.
+- company repository/data context and unknown context require explicit approval regardless of capability category.
 
-This GitHub snapshot contains only capabilities classified as `daily`.
-Company capability definitions and their directly owned specialist skills are intentionally absent.
+Before syncing capability content, run the gate from the repository root:
 
-Cloud-sync operations must run `scripts\Test-CapabilitySync.ps1` before pushing capability content. Company capabilities, company repository/data context, and unknown context require explicit approval for that specific sync. A capability categorized as `daily` does not override company context.
+    pwsh -NoProfile -File .\.codex/capabilities\scripts\Test-CapabilitySync.ps1 -Capability <capability-id> -Context daily
 
-This directory currently has no Git repository or GitHub remote, so no cloud sync is performed automatically here.
+The Context argument is required: use daily, company, or unknown. Pass -Approved only after the user explicitly approves that specific sync. This script is a manual policy gate; it does not run automatically on git push.
 
-Goals:
-- group specialized skills by domain
-- keep a stable tree structure for future expansion
-- make capability discovery faster than scanning all skills flat
+## Capability packages
 
-Core idea:
-- each first-level folder is a capability domain
-- each capability domain can contain its own skill links, docs, and assets
-- the root registry and schema define the shared structure
+- bible-devotional and git-github are daily.
+- no company capability packages are registered in this repository snapshot.
 
-Dispatch idea:
-- the top-level router should discover this tree through a shared registry contract, not by hardcoding personal domains
-- a capability may expose either a direct skill entrypoint or its own delegated router/orchestrator
-- capability-local routing logic stays inside the capability, while the top-level router only follows the shared dispatch contract
+The registry and schema define the shared structure. Capability-local routing stays inside each capability rather than being hardcoded into the top-level router.

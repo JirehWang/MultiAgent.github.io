@@ -32,7 +32,7 @@ Do not use marketing-page layout guidance as a substitute for modeling product t
 
 - Never load all 67 styles, 161 rules, 161 palettes, or 57 font pairings.
 - Select at most 1-2 styles, 1-2 palette directions, 1-2 typography directions, and the smallest useful checklist.
-- Use only the relevant modules shipped in this skill's `references/` directory. If a requested detail is not included, state the limit and use project-provided design tokens and evidence; do not depend on an external checkout path.
+- If source data is needed, search the local UI UX Pro Max checkout instead of reading whole files: `D:\program\ui-ux-pro-max-skill\src\ui-ux-pro-max\data`.
 - Keep the brief between 300 and 600 words. Shorter is better when the task is narrow.
 
 ## Design Strategy Brief Format

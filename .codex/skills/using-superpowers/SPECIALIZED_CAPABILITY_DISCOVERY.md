@@ -25,7 +25,7 @@ When specialized capability routing is needed, read:
 3. the capability tree schema that validates the registry shape
 
 Preferred registry source:
-- the installed capability registry referenced by the local environment
+- .codex/capabilities/registry.json in this repository (declared relative to the repository root)
 
 Windows compatibility:
 - read JSON explicitly as UTF-8; do not rely on the Windows PowerShell default code page
@@ -47,8 +47,8 @@ Each capability should declare:
 
 Before any GitHub or other cloud sync involving a capability:
 1. read `sync-policy.json` beside the registry
-2. treat company repository/data context as `company`, even when the capability itself is categorized `daily`
-3. run `scripts\Test-CapabilitySync.ps1`
+2. treat company repository/data context and unknown context as requiring explicit approval, even when the capability itself is categorized daily
+3. run .codex/capabilities/scripts/Test-CapabilitySync.ps1 from the repository root, passing the affected capability ID and required Context value (daily, company, or unknown)
 4. do not pass `-Approved` unless the user explicitly approved that specific sync
 
 ## Dispatch Modes

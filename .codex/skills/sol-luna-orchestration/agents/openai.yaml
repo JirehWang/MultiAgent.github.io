@@ -1,4 +1,4 @@
 interface:
-  display_name: "Astra-Luna Acceptance Workflow Orchestration"
-  short_description: "Astra plans; Luna executes; independent acceptance returns a decision"
-  default_prompt: "Use $sol-luna-orchestration for delegated or independently reviewed work: Astra controls and defines standards, eligible Luna executes the bounded packet, and the independent acceptance process applies the standards and returns the decision."
+  display_name: "Astra Multi-Model Acceptance Orchestration"
+  short_description: "Astra routes and governs packets; Luna, Terra, Sol, or specialists produce bounded work; qualified acceptance returns a decision"
+  default_prompt: "Use $sol-luna-orchestration for delegated or independently reviewed work: Astra controls routing, task boundaries, dispatch, and outcome standards; Sol may produce high-complexity technical architecture, analysis, synthesis, plans, or engineering only when a canonical complexity signal is named and Luna/Terra do not fit; Luna handles eligible repeatable work when full-lifecycle benefit is material; Terra handles bounded moderate-complexity work or a named Luna retry. Every delegated packet has exactly one acceptance owner. Qualified Terra may accept basic or standard work after recorded blind qualification and only when Terra did not execute or assist; otherwise the assignment workflow defaults to Sol when Sol did not execute, or uses a qualified distinct domain reviewer. Block and escalate if Sol executed and no distinct qualified reviewer is available."

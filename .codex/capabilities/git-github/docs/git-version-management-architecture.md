@@ -21,8 +21,8 @@
 
 Execution layer:
 - Git
-- Optional host-managed pre-push hook; repository workflow does not depend on machine-specific hooks.
-- Repository skill at [SKILL.md](../../../skills/git-version-management/SKILL.md)
+- Optional host-managed pre-push hooks are outside this repository and are not required by its workflow.
+- Repo-local skill at [SKILL.md](../../../skills/git-version-management/SKILL.md)
 
 Management layer:
 - PromptHub as the recommended future workspace for skill lifecycle management

@@ -1,6 +1,8 @@
 # Output Standard
 
-後續對應表預設採用本文件描述的工作表與欄位。若使用者提供 Excel 樣板，則沿用該樣板；未提供樣板時，直接依此規格建立活頁簿。
+後續對應表預設沿用下列樣板：
+
+- `<requested-output-dir>/analysis-output.xlsx`
 
 基本輸出邏輯：
 

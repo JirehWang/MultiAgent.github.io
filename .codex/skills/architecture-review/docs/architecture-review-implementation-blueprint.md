@@ -1,25 +1,24 @@
 # Architecture Review Feature Implementation Blueprint
 
-Status: Draft v0.1; rollout tracking updated after local router and CLI integration.  
-Purpose: Turn the approved review flow and criteria into a minimal integration plan. The local capability entrypoint, global routing overlay, and Jev scorer CLI exist; CI enforcement remains disabled. The phase 1 code-change pilot is still pending.
+Status: Draft v0.1; repository-local skill and routing overlay are included.
+Purpose: Describe the review flow and remaining integration work. This checkout includes the architecture-review skill and routing overlay; it does not bundle a Jev scorer or enable CI enforcement. A code-change pilot is still pending.
 
 ## 1. Current environment findings
 
-The inspected global workspace already provides most of the routing and specialist pieces:
+The portable repository package includes the routing and specialist pieces below:
 
 | Existing component | Observed role and implementation implication |
 |---|---|
-| agents/workflow-router.toml | Top-level advisory router. It owns routing decisions, validation tiers, and a separate optional Jev routing preflight. Architecture review is loaded through `required_skill_overlays` and does not replace the production executor. |
-| skills/using-superpowers/agent-routing-rules.yaml | Canonical route rules. It already routes API contract review to api-contract-governance and attaches that skill to API implementation work. Keep those API-specific routes intact. |
-| agents/api-contract-guardian.toml | Existing specialist for cross-application contract and architecture conformance. Use only when a relevant boundary is affected; do not create a second equivalent reviewer. |
-| skills/api-contract-governance/SKILL.md | Existing contract workflow compares declared rules to code evidence and reports PASS/FAIL/UNKNOWN. It forbids uploading source to remote MCPs. |
-| .local-trials/jev-api/jev_client.py and jev_architecture_scorer.py | The dependency-free client remains the HTTP transport; the scorer exposes a stdin/stdout CLI that the workflow invokes when viable options and data-policy conditions are met. It validates response completeness and score math. |
-| .local-trials/jev-api/jev_router.py | Optional global routing preflight. Keep it separate from the architecture option scorer; do not reuse routing confidence as option fit. |
-| .local-trials/jev-api/tests | Client and router tests remain, and `test_jev_architecture_scorer.py` covers the normalized score contract using a stub and a mocked HTTP boundary. |
-| capabilities/architecture-review | The local `SKILL.md` entrypoint and review documents exist. The global router loads it by the declared overlay catalog; the registry dispatch schema was not expanded. |
-| capabilities/registry.json and capabilities/sync-policy.json | Capability registration and sync classification are explicit. architecture-review is not registered. Unknown/company context requires manual sync approval under the current policy. |
+| `.codex/agents/workflow-router.toml` | Advisory router. Architecture review is loaded through `required_skill_overlays` and does not replace the production executor. |
+| `.codex/skills/using-superpowers/agent-routing-rules.yaml` | Canonical route rules. API contract routes remain separate and attach API governance where relevant. |
+| `.codex/agents/api-contract-guardian.toml` | Specialist for cross-application contract and architecture conformance. Use only when a relevant boundary is affected. |
+| `.codex/skills/api-contract-governance/SKILL.md` | Contract workflow compares declared rules to code evidence and reports PASS/FAIL/UNKNOWN. |
+| Optional Jev scorer and routing adapter (not bundled) | A host may provide approved adapters. Keep routing preflight separate from architecture option scoring; skip scoring when no approved adapter is configured. |
+| Jev CLI tests (not bundled) | No Jev client, scorer, or associated tests are included in this repository package. |
+| `.codex/skills/architecture-review/SKILL.md` | Local skill entrypoint and review documents. The router loads it through the overlay catalog. |
+| `.codex/capabilities/registry.json` and `.codex/capabilities/sync-policy.json` | Six capabilities are registered. architecture-review remains a skill, not a separate capability entry. Unknown/company context requires manual sync approval. |
 
-The practical consequence: substantive repository code changes now receive automatic lightweight impact/reuse triage, and eligible architecture grills invoke the scorer automatically. Persistent review records, CI gates, and the real-project pilot remain pending.
+The practical consequence: substantive repository code changes receive automatic lightweight impact/reuse triage. A Jev scorer is used only when an approved host adapter is configured and data policy allows it; otherwise the review continues without scores. Persistent review records, CI gates, and the real-project pilot remain pending.
 
 ## 2. Recommended system shape
 
@@ -114,7 +113,7 @@ The record should carry:
 
 ## 5. Jev scorer implementation boundary
 
-The existing generic JevClient is the HTTP transport. The local scorer at `.local-trials/jev-api/jev_architecture_scorer.py` is invoked by the workflow through stdin/stdout and:
+This checkout does not include a Jev client or scorer. If a host provides an approved scorer, it may implement the following stdin/stdout contract; this section describes requirements, not functionality verified in this repository:
 
 - live beside the existing client during the local trial, with a separate module and command/function from jev_router.py
 - accept only the normalized architecture-option-score.v1 request
@@ -132,8 +131,8 @@ The router's optional Jev routing preflight remains an independent call with a d
 | Phase | Deliverable | Gate to proceed |
 |---|---|---|
 | 0. Specification | Existing review format, scoring interface, workflow, result criteria, and this implementation blueprint. | User approves the design direction and any remaining policy choices. |
-| 1. Local capability | The concise `capabilities/architecture-review/SKILL.md` entrypoint, Goldfish trigger/role matrix, and reference docs exist. Routing applies them to code changes, code reviews, and qualifying long-lived software designs. A fresh-context reviewer pilot is still pending; no CI enforcement. | Review records are understandable; selected lenses cover triggered dimensions; no missing decision/criteria handoff; false grill triggers are manageable. |
-| 2. Local Jev scorer | Implemented in `.local-trials/jev-api/jev_architecture_scorer.py`; mock tests cover valid scores, incomplete/extra options, malformed probabilities, API failures, data-policy rejection, and the existing HTTP client boundary. | **Met locally:** normalized results satisfy the contract and invalid/unavailable responses produce no scores. |
+| 1. Repository-local skill | The `.codex/skills/architecture-review/SKILL.md` entrypoint, Goldfish trigger/role matrix, reference docs, and routing overlay are included. A fresh-context reviewer pilot is pending; no CI enforcement. | Review records are understandable; selected lenses cover triggered dimensions; no missing decision/criteria handoff; false grill triggers are manageable. |
+| 2. Optional Jev scorer | No scorer or tests are bundled. A host integration may be added separately if policy permits. | Configure and independently verify a host adapter before using it; otherwise reviews continue without scores. |
 | 3. Router/capability registration | The global route rules and router prompt attach the architecture-review overlay to substantive code changes, API changes, bug fixes, implementation plans, code-diff reviews, qualifying long-lived software designs, and explicit independent design-review requests. Goldfish runs only under existing grill thresholds/overrides or explicit design-review requests; existing primaries and API/security/compliance gates are preserved, and the registry dispatch schema was not expanded. | A real pilot confirms no-grill, focused/full grill, role mapping, domain boundaries, explicit requests, and non-code exclusions behave as intended. |
 | 4. Pilot | Apply the workflow to one bounded repository; record false positives/negatives, missing reuse candidates, time/cost, and result-review disagreements. | Thresholds and prompts are adjusted from evidence; no automatic merge blocker yet. |
 | 5. Optional CI adoption | Add only project-native deterministic checks: existing tests, API schema/compat checks, architecture rules, and duplication tooling where useful. Keep semantic duplication decisions reviewable by a human. | A project explicitly adopts the checks and defines which failures block merge. |
@@ -167,4 +166,4 @@ A successful implementation does not mean every task receives a full grill. It m
 
 ## 9. Implementation status
 
-This remains an implementation plan, not an active enforcement mechanism. The local capability, Goldfish trigger/role policy, global routing registration, and Jev scorer prototype exist. A live end-to-end Goldfish reviewer pilot, decision-record persistence, and CI gates have not been completed.
+This remains an implementation plan, not an active enforcement mechanism. The repository-local skill, Goldfish trigger/role policy, and routing registration are included. A Jev scorer prototype is not bundled. A live end-to-end Goldfish reviewer pilot, decision-record persistence, and CI gates have not been completed.

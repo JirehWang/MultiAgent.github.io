@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "catalog": {
+    "provider": "codex-model-catalog-cache",
+    "path_environment_variable": "CODEX_HOME",
+    "default_relative_path": "models_cache.json",
+    "availability_scope": "selectable local catalog; live dispatch still confirms runtime access",
+    "max_age_hours": 168,
+    "selection_policy": "latest-compatible-model-in-role-family",
+    "require_supported_in_api": true,
+    "required_visibility": "list"
+  },
+  "shared_capabilities": {
+    "required_input_modalities": ["text"],
+    "required_shell_type": "unified_exec",
+    "require_apply_patch_tool": true,
+    "require_search_tool": true,
+    "required_multi_agent_version": "v2",
+    "minimum_context_window": 128000
+  },
+  "roles": {
+    "astra": {
+      "family": "astra",
+      "default_effort": "medium",
+      "required_efforts": ["low", "medium", "high", "max"]
+    },
+    "sol": {
+      "family": "sol",
+      "default_effort": "medium",
+      "required_efforts": ["low", "medium", "high", "max"]
+    },
+    "terra": {
+      "family": "terra",
+      "default_effort": "medium",
+      "required_efforts": ["low", "medium", "high", "max"]
+    },
+    "luna": {
+      "family": "luna",
+      "default_effort": "medium",
+      "required_efforts": ["low", "medium", "high", "max"]
+    }
+  }
+}
