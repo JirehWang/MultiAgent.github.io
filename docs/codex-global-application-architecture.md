@@ -101,7 +101,7 @@ This repository manages:
 
 ## Optional Integrations
 
-This repository does not bundle MCP servers or require them to use the repo-local workflow. Use an integration when it is available and improves the task; otherwise continue with the repository content.
+This repository does not bundle MCP servers or host-managed plugin skills, and does not require them to use the repo-local workflow. Use an integration when it is available and improves the task; otherwise continue with the repository content.
 
 Optional host-provided integrations can include:
 
@@ -110,8 +110,11 @@ Optional host-provided integrations can include:
 - Codebase Memory for project maps and architecture memory
 - MarkItDown and NotebookLM for document-oriented work
 - Node REPL for JavaScript or browser-connected support
+- Modern Web Guidance for browser-platform recommendations during qualifying HTML, CSS, client-side JavaScript, and browser API implementation; the plugin remains host-managed and is not bundled in this repository
 
 Local runtime binaries, credentials, and MCP server configuration remain host-managed. No repository-owned workflow step depends on a particular installation path.
+
+When Modern Web Guidance is unavailable or network access is not approved, use official platform documentation through already available approved tools. If current documentation cannot be reached, record that gap and continue with the repository's project guidance; do not install or enable the plugin as part of repository work. Keep framework and package documentation on the Context7/official-docs path in the MCP routing policy.
 ## Use From A Cloud Checkout
 
 1. Start with the repository [AGENTS.md](../AGENTS.md) and [project contract](../project_contract.yml).

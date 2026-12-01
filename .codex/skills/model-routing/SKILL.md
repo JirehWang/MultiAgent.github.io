@@ -66,14 +66,14 @@ Agent TOML and profile files must not pin model or effort.
 | `multi-agent-systems-architect`, `subagent-driven-development`, `dispatching-parallel-agents`, `oss-solution-scout` | `architect-deep` |
 | `api-contract-governance` | `api-contract-guardian` |
 | `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review` | `debug-reviewer` |
-| `design-taste-frontend`, `redesign-existing-projects`, `web-design-polish`, `visual-qa`, `image-to-code`, `ui-ux-pro-max`, `minimalist-ui`, `industrial-brutalist-ui`, `high-end-visual-design`, `stitch-design-taste`, `hallmark`, GSAP skills | `frontend-visual` |
+| `design-taste-frontend`, `redesign-existing-projects`, `web-design-polish`, `visual-qa`, `image-to-code`, `ui-ux-pro-max`, `minimalist-ui`, `industrial-brutalist-ui`, `high-end-visual-design`, `stitch-design-taste`, `hallmark`, GSAP skills | `frontend-visual` (visual owner; qualifying browser-side implementation also uses the optional host-managed `modern-web-guidance` overlay without changing the selected owner) |
 | `brandkit`, `imagegen-frontend-web`, `imagegen-frontend-mobile`, image generation planning, frontend image prompts | `creative-visual` |
 | Documents, spreadsheets, presentations, PDFs, templates | `doc-ops` |
 | `prompt-engineer`, `writing-skills`, `writing-plans`, `brainstorming`, skill/plugin authoring | `prompt-planner` |
 | `regulation-lookup-comparator`, compliance, customer-control comparison | `compliance-deep` |
 | `email-intelligence-engineer`, MIME/thread extraction | `extractor` |
 | `supervisor-agent`, AWU governance, plan-vs-actual review, trajectory QA, completion gating | `supervisor-agent` |
-| `project-delivery-governor` and governed multi-stage delivery ownership | `project-delivery-governor` |
+| Governed multi-stage delivery ownership (`project-delivery-governor` skill) | No dedicated agent profile; preserve semantic skill ownership under the inherited runtime and acceptance contract |
 | Personal-global tool, CLI, SDK/library, skill, plugin, agent bundle, MCP server, app connector, or extension fit/adoption decision (`personal-tool-evaluator`) | `general-light` |
 | Pure third-party skill, MCP, prompt-pack, extension trust/security intake | `skill-gatekeeper` |
 | Security audit, vulnerability review, exploitability, auth/session review, appsec | `security-auditor` |

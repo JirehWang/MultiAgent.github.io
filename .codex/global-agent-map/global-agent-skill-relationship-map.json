@@ -2,7 +2,7 @@
   "id": "global-agent-skill-relationship-map",
   "title": "Global Agent And Skill Relationship Map",
   "purpose": "Repository-local reference map for agents, skills, and routing relationships.",
-  "updated": "2026-11-24",
+  "updated": "2026-12-01",
   "scope": "Repository-local agents and skills",
   "source_roots": [
     ".codex/agents",
@@ -170,6 +170,30 @@
       "reference_projects_are_dependencies": false
     }
   },
+  "host_managed_integrations": {
+    "modern-web-guidance": {
+      "source": "GoogleChrome curated plugin; host-managed and not bundled in this repository",
+      "availability": "optional",
+      "load_before": [
+        "qualifying HTML and CSS implementation",
+        "client-side JavaScript implementation",
+        "browser-platform API implementation"
+      ],
+      "exclude": [
+        "backend routes and database work",
+        "infrastructure and scripts",
+        "routine tooling and test-only work",
+        "trivial copy or rename",
+        "third-party documentation",
+        "framework and package documentation"
+      ],
+      "fallback": "If the plugin is unavailable or returns no relevant guide after its documented retry, use official platform docs through already available approved tools; if current docs are unavailable or offline, record the gap and continue with project guidance.",
+      "network_policy": "Follow host approval and allowlisting instructions before any plugin network fetch; do not install or enable the plugin as part of repository work.",
+      "query_policy": "Use generic platform queries and omit project names, source content, secrets, and customer data.",
+      "telemetry_note": "Plugin documentation reports anonymous query and guide-ID telemetry, says raw prompts are not collected, and documents DISABLE_TELEMETRY=1 as an opt-out; configuration remains host-managed.",
+      "primary_owner_changes": false
+    }
+  },
   "agent_families": {
     "workflow-router": [
       "using-superpowers",
@@ -183,7 +207,8 @@
     "code-worker": [
       "test-driven-development",
       "executing-plans",
-      "using-git-worktrees"
+      "using-git-worktrees",
+      "modern-web-guidance (optional host-managed browser-platform guidance for qualifying implementation)"
     ],
     "architect-deep": [
       "multi-agent-systems-architect",
@@ -215,6 +240,7 @@
       "high-end-visual-design",
       "stitch-design-taste",
       "hallmark",
+      "modern-web-guidance (optional host-managed browser-platform guidance for qualifying implementation)",
       "gsap-core",
       "gsap-react",
       "gsap-frameworks",
@@ -275,11 +301,18 @@
       "plan-vs-actual review",
       "trajectory QA",
       "completion gating"
-    ],
-    "project-delivery-governor": [
-      "governed multi-stage delivery ownership",
-      "task-wall and blocker state",
-      "architecture SSOT and state-gate promotion"
     ]
+  },
+  "semantic_skill_owners": {
+    "project-delivery-governor": {
+      "responsibilities": [
+        "task-wall and blocker state",
+        "architecture SSOT",
+        "state-gate semantics"
+      ],
+      "execution": "inherited concrete runtime",
+      "acceptance": "inherited independent acceptance owner",
+      "dedicated_agent_profile": false
+    }
   }
 }

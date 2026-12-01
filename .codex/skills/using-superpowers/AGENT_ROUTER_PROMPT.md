@@ -87,7 +87,15 @@ agents or replaces Astra's final route authority.
 1. Read the user request and infer the main artifact and domain signals.
 2. Check for a clear capability or narrow specialist match, then apply the conflict rules.
 3. Choose exactly one primary, up to two supports, one compression policy, and the next node.
-   Also apply every `required_skill_overlays` entry from the matched rule. For substantive
+   Also apply every applicable `required_skill_overlays` entry from the matched rule, honoring
+   each catalog entry's `applies_to` and `excludes` conditions. For a qualifying browser-side
+   implementation, append `modern-web-guidance` even when the matched route does not list it.
+   It is an optional host-managed skill: use it by name when the host exposes it; otherwise use
+   the catalog's official-documentation fallback, record plugin/network unavailability or an
+   unmatched guide in `handoff_notes`, and do not block the task or change its primary owner.
+   Follow host approval and allowlisting before a plugin fetch, and use only already approved
+   tools for other documentation; respect host data/telemetry policy and never include
+   project/source/customer data in a guidance query. For substantive
    repository source-code changes or code reviews, resolve `architecture-review` through the
    global skill overlay catalog and load its declared entrypoint.
    Preserve the route's primary owner; the overlay performs triage and opens a focused or full grill

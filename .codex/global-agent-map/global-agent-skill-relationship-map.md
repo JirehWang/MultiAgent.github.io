@@ -1,6 +1,6 @@
 # Global Agent And Skill Relationship Map
 
-Updated: 2026-11-24
+Updated: 2026-12-01
 Scope: repository-local agent and skill topology derived from .codex/agents and .codex/skills
 Purpose: repository-local relationship reference for future sessions
 
@@ -321,6 +321,7 @@ executor and acceptance owner.
 - stitch-design-taste -> frontend-visual (Stitch-specific visual/export overlay)
 - hallmark -> frontend-visual
 - GSAP skills (gsap-core, gsap-react, gsap-frameworks, gsap-performance, gsap-plugins, gsap-scrolltrigger, gsap-timeline, gsap-utils) -> frontend-visual
+- modern-web-guidance -> code-worker or frontend-visual as an optional host-managed technical overlay for qualifying browser-side implementation; keep the selected primary owner
 - brandkit -> creative-visual
 - imagegen-frontend-web -> creative-visual
 - imagegen-frontend-mobile -> creative-visual
@@ -346,8 +347,16 @@ executor and acceptance owner.
 - finishing-a-development-branch -> release-helper
 - devotional capability skills -> devotional-orchestrator
 - supervisor-agent skill and QA-first governance -> supervisor-agent
-- project-delivery-governor -> project-delivery-governor for task-wall, blocker, architecture SSOT, and state-gate ownership; execution uses the inherited concrete runtime and acceptance contract
+- project-delivery-governor skill -> task-wall, blocker, architecture SSOT, and state-gate ownership; execution uses the inherited concrete runtime and acceptance contract (no dedicated agent profile)
 - git-version-management -> release-helper for finishing, otherwise general-light or code-worker
+
+### Host-managed web guidance
+
+- The repository does not bundle the `modern-web-guidance` plugin. Load it by skill name only when the host provides it; do not add a fake local entrypoint or vendor its source.
+- Use it before qualifying HTML, CSS, client-side JavaScript, or browser-platform API implementation. Skip backend/database work, infrastructure/scripts, routine tooling or test-only work, trivial copy/rename, third-party documentation, and framework/package documentation.
+- If the plugin is absent or returns no relevant guide after its documented retry, use official platform documentation through already available approved tools. If current documentation is unavailable or network access is not approved, record the gap and continue with project guidance; do not install or enable the plugin as part of repository work.
+- Use generic platform queries and omit project names, source content, secrets, and customer data. The plugin documentation reports anonymous query and guide-ID telemetry; it says raw prompts are not collected and `DISABLE_TELEMETRY=1` opts out. Telemetry configuration remains host-managed.
+- Framework/package documentation continues to follow the Context7 and official-documentation order in `MCP_ROUTING_POLICY.md`.
 
 ## Practical Read Order For Future Sessions
 
@@ -374,3 +383,4 @@ Refresh this map when any of these change:
 - .codex/skills/model-routing/SKILL.md changes
 - .codex/skills/sol-luna-orchestration/SKILL.md changes
 - a custom agent changes role or routing contract
+- host-managed web guidance routing or fallback behavior changes

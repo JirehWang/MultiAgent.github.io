@@ -782,6 +782,8 @@ global_categories:
     - visual-qa
     - image-to-code
     - ui-ux-pro-max
+  web_platform_guidance:
+    - modern-web-guidance
   design_style_overlays:
     - minimalist-ui
     - industrial-brutalist-ui
@@ -806,6 +808,27 @@ skill_overlay_catalog:
       - explicit_independent_software_design_reviews
     ownership: preserve_route_primary
     mode: automatic_lightweight_triage_with_conditional_fresh_context_goldfish_grill
+  modern-web-guidance:
+    skill: modern-web-guidance
+    source: optional_host_managed_plugin
+    availability: optional
+    invocation: search_and_retrieve_relevant_platform_guidance_before_client_side_implementation
+    applies_to:
+      - html_and_css_implementation
+      - client_side_javascript_implementation
+      - browser_platform_api_implementation
+    excludes:
+      - backend_routes_and_database_work
+      - infrastructure_and_scripts
+      - routine_tooling_and_test_only_work
+      - trivial_copy_or_rename
+      - third_party_documentation
+      - framework_or_package_documentation
+    ownership: preserve_route_primary
+    fallback: if_plugin_unavailable_or_no_relevant_guide_after_required_retry_consult_official_platform_docs_with_already_available_approved_tools; if_no_current_docs_are_available_record_gap_and_continue_with_project_guidance
+    network_policy: follow_host_skill_approval_and_allowlisting_before_first_network_fetch; never_install_or_enable_plugin_as_part_of_repo_work
+    query_policy: use_generic_platform_capability_queries; exclude_project_names_source_content_secrets_and_customer_data
+    privacy_note: plugin_documentation_reports_anonymous_search_query_and_guide_id_telemetry; raw_prompts_not_collected; DISABLE_TELEMETRY=1_opts_out; host_controls_telemetry_configuration
 
 state_schema:
   required:
@@ -885,6 +908,7 @@ hard_rules:
   - delegated workers do not recursively route or subdelegate a bounded packet
   - choose exactly one compression policy per routed agent
   - prefer the smallest safe solution that already exists before adding new code, dependencies, or workflow stages
+  - for qualifying HTML, CSS, client-side JavaScript, or browser-platform API implementation, apply modern-web-guidance as a technical overlay when the host skill is available; otherwise use official platform documentation through already available approved tools, record an unavailable/offline gap, and continue with project guidance without blocking or changing the selected primary owner; honor the overlay catalog exclusions and never fetch/install the plugin without its required network approval
   - for substantive repository source-code build, add, modify, delete, refactor, or code-review work, load the architecture-review skill as a required overlay before implementation or review; preserve the selected semantic primary owner
   - for substantive software-design proposals that could set long-lived module/service ownership, public/shared contracts, data, deployment, or integration boundaries, load architecture-review before finalizing the design even when no code exists; do not route generic planning or documentation-only work through this overlay
   - for an explicit independent software architecture/design review request, load architecture-review even when no code exists; an explicit request triggers at least focused Goldfish review unless the user asks for full depth or impact conditions require it
@@ -1011,6 +1035,7 @@ workflow_nodes:
       - ui-ux-pro-max
       - imagegen-frontend-web
       - imagegen-frontend-mobile
+      - modern-web-guidance
   - id: review
     purpose: inspect implementation or process review feedback
     allowed_agents:
@@ -1697,6 +1722,8 @@ route_rules:
       support:
         - visual-qa
       workflow_node: execution
+      required_skill_overlays:
+        - modern-web-guidance
       handoff_notes:
         - Use this route when the deliverable is UI implementation from a screenshot. For image-only concepts, use the matching website or mobile visual-concept route.
 
@@ -1831,6 +1858,7 @@ route_rules:
       validation_tier: standard
       required_skill_overlays:
         - architecture-review
+        - modern-web-guidance
       required_gates:
         - lightweight_sdd
         - tdd_or_strongest_practical_test
