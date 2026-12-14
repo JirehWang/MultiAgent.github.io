@@ -44,9 +44,13 @@ explicit supported user effort wins within safety/domain contracts.
 
 ## Shared Profiles
 
+Read the selected profile first. If absent, use the exact TOML or skill listed in `agent_profile_policy.missing_profile_sources`. Stop and report an unmapped role or missing source. Runtime roles are not profile names.
+
+Resolve each semantic model role through its configured family. Sharing a model ID never shares a worker or grants acceptance authority. Preserve Sol's execution and review restrictions, dispatch a separate qualified reviewer with fresh context, and block if independence cannot be met. For delegated acceptance, pass every concrete primary and supporting executor ID to resolve_model.py with repeated --execution-model-id flags. Reject missing or incomplete lists. A separate session with the same model ID cannot accept. Do not include a control-only role among executors.
+
 Each installed profile lives under `references/agent-profiles/<agent>/`:
 
-- `SKILL.md`: the agent family's responsibility and trigger shape.
+- `SKILL.md`: internal reference only. Read the selected profile on demand for the agent family's responsibility and trigger shape.
 - `MODEL.md`: a reminder that profiles do not pin a runtime model or reasoning effort.
 
 Choose the semantic profile first. Resolve model role and effort from the canonical policy,
@@ -63,17 +67,17 @@ Agent TOML and profile files must not pin model or effort.
 | `using-superpowers`, `model-routing` | `workflow-router` |
 | Tiny fast-track, simple Q&A, low-risk local edits | `general-light` |
 | `test-driven-development`, `executing-plans`, `using-git-worktrees` | `code-worker` |
-| `multi-agent-systems-architect`, `subagent-driven-development`, `dispatching-parallel-agents`, `oss-solution-scout` | `architect-deep` |
+| `multi-agent-systems-architect`, `subagent-driven-development`, `dispatching-parallel-agents`, OSS library comparison and build-vs-buy (`oss-solution-scout` legacy label) | `architect-deep` |
 | `api-contract-governance` | `api-contract-guardian` |
 | `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review` | `debug-reviewer` |
-| `design-taste-frontend`, `redesign-existing-projects`, `web-design-polish`, `visual-qa`, `image-to-code`, `ui-ux-pro-max`, `minimalist-ui`, `industrial-brutalist-ui`, `high-end-visual-design`, `stitch-design-taste`, `hallmark`, GSAP skills | `frontend-visual` (visual owner; qualifying browser-side implementation also uses the optional host-managed `modern-web-guidance` overlay without changing the selected owner) |
+| `design-taste-frontend`, `redesign-existing-projects`, `web-design-polish`, `visual-qa`, `image-to-code`, `ui-ux-pro-max`, `minimalist-ui`, `industrial-brutalist-ui`, `high-end-visual-design`, `stitch-design-taste`, `hallmark`, GSAP skills | `frontend-visual` |
 | `brandkit`, `imagegen-frontend-web`, `imagegen-frontend-mobile`, image generation planning, frontend image prompts | `creative-visual` |
 | Documents, spreadsheets, presentations, PDFs, templates | `doc-ops` |
 | `prompt-engineer`, `writing-skills`, `writing-plans`, `brainstorming`, skill/plugin authoring | `prompt-planner` |
 | `regulation-lookup-comparator`, compliance, customer-control comparison | `compliance-deep` |
 | `email-intelligence-engineer`, MIME/thread extraction | `extractor` |
 | `supervisor-agent`, AWU governance, plan-vs-actual review, trajectory QA, completion gating | `supervisor-agent` |
-| Governed multi-stage delivery ownership (`project-delivery-governor` skill) | No dedicated agent profile; preserve semantic skill ownership under the inherited runtime and acceptance contract |
+| `project-delivery-governor` and governed multi-stage delivery ownership | `project-delivery-governor` |
 | Personal-global tool, CLI, SDK/library, skill, plugin, agent bundle, MCP server, app connector, or extension fit/adoption decision (`personal-tool-evaluator`) | `general-light` |
 | Pure third-party skill, MCP, prompt-pack, extension trust/security intake | `skill-gatekeeper` |
 | Security audit, vulnerability review, exploitability, auth/session review, appsec | `security-auditor` |

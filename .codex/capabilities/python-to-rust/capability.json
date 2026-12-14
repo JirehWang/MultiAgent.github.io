@@ -1,0 +1,14 @@
+{
+  "id": "python-to-rust",
+  "title": "Python to Rust Migration",
+  "path": ".codex/capabilities/python-to-rust",
+  "purpose": "Plan and execute incremental Python-to-Rust migrations with PyO3 or whole-app workflows, backed by behavior replay, gates, and measured performance.",
+  "skills": [
+    ".codex/skills/python-to-rust/SKILL.md"
+  ],
+  "docs": [
+    ".codex/capabilities/python-to-rust/docs/routing-notes.md"
+  ],
+  "assets": [],
+  "children": []
+}

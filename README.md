@@ -129,9 +129,9 @@ Astra 的責任是 `frame → select executor → define standards`：先界定�
 
 ## 能力註冊與資料邊界
 
-目前 repository 的 capability registry 只登錄兩個 daily 能力：
+目前 repository 的 capability registry 只登錄四個 daily 能力：
 
-- git-github、bible-devotional：daily 能力，可在非 company、非 unknown context 下依預設政策同步。
+- git-github、bible-devotional、python-to-rust、web-scraper：daily 能力，可在非 company、非 unknown context 下依預設政策同步。
 
 company capability packages 不包含在此 repository snapshot。同步政策位於 [sync-policy.json](.codex/capabilities/sync-policy.json)；若日後新增 company capability，或情境屬於 company／unknown，同步前都需明確核准。請從 repository root 執行 [.codex/capabilities/scripts/Test-CapabilitySync.ps1](.codex/capabilities/scripts/Test-CapabilitySync.ps1)。
 ## 快速開始

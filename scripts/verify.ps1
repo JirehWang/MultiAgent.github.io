@@ -155,8 +155,8 @@ foreach ($property in $policy.capabilities.PSObject.Properties) {
         Add-Failure "Sync policy contains an unregistered capability: $($property.Name)"
     }
 }
-if ($registry.capabilities.Count -ne 2 -or $categoryCounts.company -ne 0 -or $categoryCounts.daily -ne 2) {
-    Add-Failure "Expected two daily capabilities and no company capability packages; found $($registry.capabilities.Count) total."
+if ($registry.capabilities.Count -ne 4 -or $categoryCounts.company -ne 0 -or $categoryCounts.daily -ne 4) {
+    Add-Failure "Expected four daily capabilities and no company capability packages; found $($registry.capabilities.Count) total."
 }
 
 $gatePath = Join-Path $capabilityRoot 'scripts\Test-CapabilitySync.ps1'

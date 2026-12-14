@@ -1,5 +1,5 @@
 version: 1
-date: 2026-11-18
+date: 2026-12-14
 
 purpose:
   - classify requests into a LangGraph-style workflow
@@ -85,6 +85,12 @@ model_effort_policy:
   packet_rule: record_selected_model_effort_and_short_reason; never_silently_lower_active_packet
 
 agent_profile_policy:
+  selected_profile_reference: 'skills/model-routing/references/agent-profiles/{role}/SKILL.md'
+  missing_profile_sources:
+    api-contract-guardian: agents/api-contract-guardian.toml
+    project-delivery-governor: skills/project-delivery-governor/SKILL.md
+    devotional-orchestrator: agents/devotional-orchestrator.toml
+  unresolved_profile: block_and_report
   semantic_profiles_define: [role, instructions, constraints]
   runtime_model_source: model_effort_policy_and_dispatch_contract
   per_agent_model_pin: prohibited
@@ -753,7 +759,7 @@ global_categories:
     - project-delivery-governor
     - multi-agent-systems-architect
     - context-scout
-    - oss-solution-scout
+    - architect-deep
     - personal-tool-evaluator
     - skill-gatekeeper
     - security-auditor
@@ -970,7 +976,7 @@ workflow_nodes:
       - prompt-engineer
       - multi-agent-systems-architect
       - context-scout
-      - oss-solution-scout
+      - architect-deep
       - personal-tool-evaluator
       - skill-gatekeeper
       - security-auditor
@@ -1023,7 +1029,7 @@ workflow_nodes:
       - prompt-engineer
       - multi-agent-systems-architect
       - context-scout
-      - oss-solution-scout
+      - architect-deep
       - skill-gatekeeper
       - api-contract-governance
       - security-auditor
@@ -1605,7 +1611,7 @@ route_rules:
         - recommendation
         - package-evaluation
     select:
-      primary: oss-solution-scout
+      primary: architect-deep
       support: []
       workflow_node: domain_classification
 

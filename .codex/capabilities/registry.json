@@ -164,6 +164,144 @@
         ]
       },
       "children": []
+    },
+    {
+      "id": "web-scraper",
+      "category": "daily",
+      "sync_policy": "default-cloud-sync",
+      "title": "Multi-Tier Web Scraper Combo",
+      "path": ".codex/capabilities/web-scraper",
+      "purpose": "以四段式爬蟲組合拳（Scrapling -> Crawl4AI -> 瀏覽器代理 -> 選配 Apify）抓取網頁內容，產出統一標準 JSON/Markdown 並存入 SQLite 做 SHA-256 變更偵測。",
+      "domain_signals": [
+        "web-scrape",
+        "web-scraping",
+        "scrape-url",
+        "crawler",
+        "crawl4ai",
+        "scrapling",
+        "fetch-webpage",
+        "extract-webpage"
+      ],
+      "artifact_types": [
+        "scraped-markdown",
+        "structured-web-data",
+        "sqlite-snapshot"
+      ],
+      "skills": [
+        ".codex/capabilities/web-scraper/SKILL.md"
+      ],
+      "docs": [],
+      "assets": [],
+      "dispatch": {
+        "mode": "direct-skill",
+        "primary_owner": "web-scraper",
+        "support_agents": [],
+        "entry_skills": [
+          ".codex/capabilities/web-scraper/SKILL.md"
+        ],
+        "execution_required": true,
+        "runtime_overlay": {
+          "mode": "inherit-global",
+          "controller": "root_sol",
+          "executor": {
+            "agent_type": "worker",
+            "reasoning_effort": "inherit-global",
+            "model_role": "inherit-global"
+          },
+          "acceptance_owner": "acceptance_process",
+          "acceptance_runtime": {
+            "agent_type": "worker",
+            "model_role": "sol",
+            "reasoning_effort": "max"
+          },
+          "alternate_executor": "selected_semantic_executor_when_luna_ineligible"
+        },
+        "global_contract": {
+          "validation_tier": "inherit-global",
+          "required_gates": [
+            "inherit-global"
+          ],
+          "required_artifacts": [
+            "inherit-global"
+          ],
+          "normalizer_source": "global.validation_tier_normalization",
+          "normalized": true
+        },
+        "handoff_notes": [
+          "優先使用 python -m scraper_combo.cli fetch <url> 進行網頁抓取與內容萃取。",
+          "若遇需登入／SSO／公司內網頁面，改派發內建 browser subagent；勿將公司內網網址或敏感參數送往 Apify 雲端。"
+        ]
+      },
+      "children": []
+    },
+    {
+      "id": "python-to-rust",
+      "category": "daily",
+      "sync_policy": "default-cloud-sync",
+      "title": "Python to Rust Migration",
+      "path": ".codex/capabilities/python-to-rust",
+      "purpose": "Plan and execute incremental Python-to-Rust migrations with PyO3 or whole-app workflows, backed by behavior replay, gates, and measured performance.",
+      "domain_signals": [
+        "python-to-rust",
+        "python-rust-migration",
+        "rewrite-python-in-rust",
+        "port-python-to-rust",
+        "pyo3",
+        "rust-anything"
+      ],
+      "artifact_types": [
+        "migration-plan",
+        "rust-port",
+        "behavior-parity-report",
+        "benchmark-report"
+      ],
+      "skills": [
+        ".codex/skills/python-to-rust/SKILL.md"
+      ],
+      "docs": [
+        ".codex/capabilities/python-to-rust/docs/routing-notes.md"
+      ],
+      "assets": [],
+      "dispatch": {
+        "mode": "direct-skill",
+        "primary_owner": "python-to-rust",
+        "support_agents": [],
+        "entry_skills": [
+          ".codex/skills/python-to-rust/SKILL.md"
+        ],
+        "execution_required": true,
+        "runtime_overlay": {
+          "mode": "inherit-global",
+          "controller": "root_sol",
+          "executor": {
+            "agent_type": "inherit-global",
+            "reasoning_effort": "inherit-global",
+            "model_role": "inherit-global"
+          },
+          "acceptance_owner": "acceptance_process",
+          "acceptance_runtime": {
+            "agent_type": "worker",
+            "model_role": "sol",
+            "reasoning_effort": "max"
+          },
+          "alternate_executor": "selected_semantic_executor_when_luna_ineligible"
+        },
+        "global_contract": {
+          "validation_tier": "inherit-global",
+          "required_gates": [
+            "inherit-global"
+          ],
+          "required_artifacts": [
+            "inherit-global"
+          ],
+          "normalizer_source": "global.validation_tier_normalization",
+          "normalized": true
+        },
+        "handoff_notes": [
+          "Use the global python-to-rust skill; prefer the upstream rust-anything CLI/MCP for behavior evidence and retain Python fallback for unverified boundaries."
+        ]
+      },
+      "children": []
     }
   ]
 }

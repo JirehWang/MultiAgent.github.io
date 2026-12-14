@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "description": "Repository-local inventory: two daily capabilities only. Company capability packages are not included; any future company capability requires explicit approval for each cloud sync.",
+  "description": "Repository-local inventory: four daily capabilities only. Company capability packages are not included; any future company capability requires explicit approval for each cloud sync.",
   "categories": {
     "company": {
       "label": "company",
@@ -15,7 +15,9 @@
   },
   "capabilities": {
     "bible-devotional": "daily",
-    "git-github": "daily"
+    "git-github": "daily",
+    "web-scraper": "daily",
+    "python-to-rust": "daily"
   },
   "context_overrides": {
     "company_repository": "company",

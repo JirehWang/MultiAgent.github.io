@@ -25,7 +25,7 @@
       "required_efforts": ["low", "medium", "high", "max"]
     },
     "sol": {
-      "family": "sol",
+      "family": "astra",
       "default_effort": "medium",
       "required_efforts": ["low", "medium", "high", "max"]
     },

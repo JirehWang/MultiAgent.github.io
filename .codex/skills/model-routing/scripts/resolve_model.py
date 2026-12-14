@@ -211,7 +211,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--effort", help="requested reasoning effort; defaults to the central role policy")
     parser.add_argument("--registry", type=pathlib.Path, default=DEFAULT_REGISTRY)
     parser.add_argument("--catalog", type=pathlib.Path, default=default_catalog_path())
+    parser.add_argument("--execution-model-id", action="append", default=[],
+                        help="For reviewer resolution, repeat for each primary/support executor ID")
     args = parser.parse_args(argv)
+    if args.execution_model_id and args.role == "all":
+        parser.error("reviewer checks require one role")
 
     try:
         registry = load_json(args.registry, "model registry")
@@ -223,6 +227,11 @@ def main(argv: list[str] | None = None) -> int:
             }
         else:
             resolved = resolve_role(registry, catalog, args.role, args.effort)
+        if args.execution_model_id:
+            if any(not mid or mid != mid.strip() for mid in args.execution_model_id):
+                raise ResolutionError("invalid execution model ID")
+            if resolved["model_id"] in args.execution_model_id:
+                raise ResolutionError("reviewer overlaps an execution model ID; require a distinct qualified reviewer")
         print(json.dumps(resolved, ensure_ascii=False, indent=2))
         return 0
     except ResolutionError as exc:
