@@ -50,7 +50,7 @@ Resolve each semantic model role through its configured family. Sharing a model 
 
 Each installed profile lives under `references/agent-profiles/<agent>/`:
 
-- `SKILL.md`: internal reference only. Read the selected profile on demand for the agent family's responsibility and trigger shape.
+- `PROFILE.md`: internal reference only. Read the selected profile on demand for the agent family's responsibility and trigger shape.
 - `MODEL.md`: a reminder that profiles do not pin a runtime model or reasoning effort.
 
 Choose the semantic profile first. Resolve model role and effort from the canonical policy,

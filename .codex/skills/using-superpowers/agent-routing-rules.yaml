@@ -85,7 +85,7 @@ model_effort_policy:
   packet_rule: record_selected_model_effort_and_short_reason; never_silently_lower_active_packet
 
 agent_profile_policy:
-  selected_profile_reference: 'skills/model-routing/references/agent-profiles/{role}/SKILL.md'
+  selected_profile_reference: 'skills/model-routing/references/agent-profiles/{role}/PROFILE.md'
   missing_profile_sources:
     api-contract-guardian: agents/api-contract-guardian.toml
     project-delivery-governor: skills/project-delivery-governor/SKILL.md
@@ -803,7 +803,7 @@ global_categories:
 
 skill_overlay_catalog:
   architecture-review:
-    entrypoint: .codex/skills/architecture-review/SKILL.md
+    entrypoint: .codex/skills/architecture-review/GUIDE.md
     scorer_cli: null
     scorer_availability: optional_host_configuration
     invocation: load_before_implementation_code_diff_review_or_finalizing_qualifying_software_design

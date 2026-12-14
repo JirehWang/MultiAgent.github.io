@@ -16,7 +16,7 @@ workflow:
   map_capabilities: .codex/skills/model-routing/SKILL.md
   specialist_catalog: .codex/skills/model-routing/references/agent-profiles/
   specialist_guides: .codex/skills/
-  architecture_overlay: .codex/skills/architecture-review/SKILL.md
+  architecture_overlay: .codex/skills/architecture-review/GUIDE.md
   completion: .codex/skills/verification-before-completion/SKILL.md
 
 path_policy:

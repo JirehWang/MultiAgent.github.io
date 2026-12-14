@@ -218,8 +218,8 @@ if (-not $reviewerVerdictCheckFailed) {
 
 # Keep the supervisor overlay aligned with the advisory-only role.
 $supervisorSkillPaths = @(
-  'skills\supervisor-agent\SKILL.md',
-  'skills\model-routing\references\agent-profiles\supervisor-agent\SKILL.md'
+  'skills\supervisor-agent\PROFILE.md',
+  'skills\model-routing\references\agent-profiles\supervisor-agent\PROFILE.md'
 )
 $supervisorPhrases = @(
   'advisory QA/governance support only',

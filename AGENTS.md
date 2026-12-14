@@ -7,7 +7,7 @@ This repository carries its Codex workflow under `.codex/`. Use this file as the
 - [Architecture map](docs/codex-global-application-architecture.md) explains the layers and handoffs.
 - Start task classification with [using-superpowers](.codex/skills/using-superpowers/SKILL.md) and its [routing rules](.codex/skills/using-superpowers/agent-routing-rules.yaml).
 - [workflow-router](.codex/agents/workflow-router.toml) preserves routing decisions; [model-routing](.codex/skills/model-routing/SKILL.md) maps tasks to profiles under `.codex/skills/model-routing/references/agent-profiles/`.
-- Domain and execution guidance lives under [.codex/skills/](.codex/skills/). Load the [architecture-review overlay](.codex/skills/architecture-review/SKILL.md) for qualifying code or architecture work.
+- Domain and execution guidance lives under [.codex/skills/](.codex/skills/). Load the [architecture-review overlay](.codex/skills/architecture-review/GUIDE.md) for qualifying code or architecture work.
 - Completion follows [verification-before-completion](.codex/skills/verification-before-completion/SKILL.md); agent-run QA uses [supervisor-agent](.codex/skills/supervisor-agent/SKILL.md).
 - Project-specific capability metadata is under [.codex/capabilities/](.codex/capabilities/). Optional integrations may be used when available; absent MCPs do not block repo-local discovery or work.
 

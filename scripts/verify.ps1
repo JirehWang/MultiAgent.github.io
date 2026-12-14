@@ -192,7 +192,7 @@ $forbiddenPatterns = @(
     '(^|/)\.env($|\.)',
     '\.(xlsx|xls|pyc)$',
     '\.bak-',
-    '^\.codex/skills/reverse-skill/reports/'
+    '^\.codex/(skills|specialist-library)/reverse-skill/reports/'
 )
 $tracked = @(git -C $repoRoot ls-files --cached)
 $untracked = @(git -C $repoRoot ls-files --others --exclude-standard)
@@ -239,7 +239,18 @@ foreach ($path in $allPaths) {
     }
 }
 
-$skillCount = (Get-ChildItem -LiteralPath (Join-Path $repoRoot '.codex\skills') -Filter 'SKILL.md' -File -Recurse).Count
+$skillRoot = Join-Path $repoRoot '.codex/skills'
+$skillEntries = @(Get-ChildItem -LiteralPath $skillRoot -Directory -Force |
+    Where-Object { $_.Name -ne '.system' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') -PathType Leaf) })
+$skillCount = $skillEntries.Count
+foreach ($file in Get-ChildItem -LiteralPath $skillRoot -Filter 'SKILL.md' -File -Recurse -Force) {
+    if ($file.Directory.Parent.FullName -ne $skillRoot -and $file.FullName -notlike "$(Join-Path $skillRoot '.system')*") {
+        Add-Failure "Nested skill entry should be a guide or profile: $file"
+    }
+}
+foreach ($reference in @('.codex/specialist-library/reverse-skill/README_AI.md', '.codex/specialist-library/reverse-skill/skills/SKILL.md', '.codex/skills/architecture-review/GUIDE.md')) {
+    Test-RepositoryReference -Reference $reference -Label 'on-demand reference'
+}
 $agentCount = (Get-ChildItem -LiteralPath (Join-Path $repoRoot '.codex\agents') -Filter '*.toml' -File).Count
 if ($failures.Count -gt 0) {
     $failures | ForEach-Object { Write-Error $_ }

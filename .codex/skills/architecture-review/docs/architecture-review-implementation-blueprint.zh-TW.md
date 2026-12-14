@@ -15,7 +15,7 @@
 | `.codex/skills/api-contract-governance/SKILL.md` | 依宣告規則與程式證據回報 PASS／FAIL／UNKNOWN 的契約流程。 |
 | 選用 Jev 評分器與路由 adapter（未隨附） | 主機可提供核准的 adapter。路由預檢與架構選項評分需分開；未設定核准 adapter 時略過評分。 |
 | Jev CLI 測試（未隨附） | 本 repo 套件沒有 Jev client、評分器或相關測試。 |
-| `.codex/skills/architecture-review/SKILL.md` | Repo 內的技能入口與審查文件，由路由 overlay catalog 載入。 |
+| `.codex/skills/architecture-review/GUIDE.md` | Repo 內的技能入口與審查文件，由路由 overlay catalog 載入。 |
 | `.codex/capabilities/registry.json` 與 `.codex/capabilities/sync-policy.json` | 註冊六項 capability。architecture-review 是技能，不另列為 capability；公司或未知情境的同步需人工核准。 |
 
 實際含意是：程式碼變更會自動套用輕量架構／重用分流。只有在主機設定核准 adapter 且資料政策允許時才使用 Jev；否則審查會不帶評分繼續。任務記錄、CI 閘門與真實專案試行尚未完成。
@@ -131,7 +131,7 @@ Router 的選擇性 Jev 路由預檢仍是獨立呼叫，目的與 schema 都不
 | 階段 | 產出 | 進入下一階段的條件 |
 |---|---|---|
 | 0. 規格 | 現有審查格式、評分介面、工作流、結果條件與本實作藍圖。 | 使用者確認設計方向與仍待決的政策選擇。 |
-| 1. Repo 內技能 | `.codex/skills/architecture-review/SKILL.md` 入口、Goldfish 觸發／角色矩陣、參考文件與路由 overlay 已納入。Fresh-context reviewer 試行仍待完成；未加入 CI。 | 審查紀錄容易理解；角色映射能覆蓋觸發維度；決策／條件交接無缺口；誤觸 grill 的情況可接受。 |
+| 1. Repo 內技能 | `.codex/skills/architecture-review/GUIDE.md` 入口、Goldfish 觸發／角色矩陣、參考文件與路由 overlay 已納入。Fresh-context reviewer 試行仍待完成；未加入 CI。 | 審查紀錄容易理解；角色映射能覆蓋觸發維度；決策／條件交接無缺口；誤觸 grill 的情況可接受。 |
 | 2. 選用 Jev 評分器 | 未隨附評分器或測試。若資料政策允許，可另外加入主機整合。 | 使用前先設定並獨立驗證主機 adapter；否則審查不帶評分繼續。 |
 | 3. Router／capability 註冊 | 已更新全域路由規則與 router prompt：一般程式變更、API 變更、bugfix、程式實作計畫、code diff 審查，以及會決定長期邊界的軟體設計提案會自動掛上架構審查 overlay。Goldfish 僅依既有 grill 門檻及角色矩陣啟動；保留原有主要執行者與 API／安全／合規領域審查，不擴充 registry dispatch schema。 | 路由政策與真實試行確認不需 grill、聚焦／完整 grill、角色映射、領域邊界及非程式任務的觸發合理。 |
 | 4. 試行 | 選一個範圍明確的 repo 試用；記錄誤判、漏判、漏掉的重用候選、時間／成本和結果審查歧異。 | 依證據調整門檻與提問；仍不自動阻擋 merge。 |

@@ -11,13 +11,13 @@ Select the exact requested subcommand. Read its guide before use. Preserve all a
 
 Treat a former guide name in user text as a request for that guide. Resolve paths relative to this file.
 
-- [codex-security-bulk-scan](../codex-security-bulk-scan/SKILL.md) — bulk-scan
-- [codex-security-export](../codex-security-export/SKILL.md) — export
-- [codex-security-info](../codex-security-info/SKILL.md) — info
-- [codex-security-install-hook](../codex-security-install-hook/SKILL.md) — install-hook
-- [codex-security-login](../codex-security-login/SKILL.md) — login
-- [codex-security-logout](../codex-security-logout/SKILL.md) — logout
-- [codex-security-patch](../codex-security-patch/SKILL.md) — patch
-- [codex-security-scan](../codex-security-scan/SKILL.md) — scan
-- [codex-security-scans](../codex-security-scans/SKILL.md) — scans
-- [codex-security-validate](../codex-security-validate/SKILL.md) — validate
+- [codex-security-bulk-scan](../codex-security-bulk-scan/GUIDE.md) — bulk-scan
+- [codex-security-export](../codex-security-export/GUIDE.md) — export
+- [codex-security-info](../codex-security-info/GUIDE.md) — info
+- [codex-security-install-hook](../codex-security-install-hook/GUIDE.md) — install-hook
+- [codex-security-login](../codex-security-login/GUIDE.md) — login
+- [codex-security-logout](../codex-security-logout/GUIDE.md) — logout
+- [codex-security-patch](../codex-security-patch/GUIDE.md) — patch
+- [codex-security-scan](../codex-security-scan/GUIDE.md) — scan
+- [codex-security-scans](../codex-security-scans/GUIDE.md) — scans
+- [codex-security-validate](../codex-security-validate/GUIDE.md) — validate

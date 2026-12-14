@@ -189,3 +189,9 @@ pwsh -NoProfile -File .\scripts\verify.ps1
 - [Antigravity landing](docs/ANTIGRAVITY-LANDING.md)
 - [Codex Security landing](docs/codex/codex-security-landing.md)
 - [Verification script](scripts/verify.ps1)
+
+## 技能入口與按需讀取
+
+目前有 60 個專案技能入口，計算範圍為 .codex/skills 直屬子目錄下的 SKILL.md，不含 .system。GSAP 與 Codex Security 分別從 gsap-core 和 codex-security 讀取子指南。角色說明由 model-routing 依需求讀取 PROFILE.md，缺少角色說明時依路由表指定的來源查找。
+
+架構審查、Antigravity 模型路由與開源方案評估保留為 GUIDE.md。reverse-skill 僅在明確指定時啟用，其專業資料存放於 .codex/specialist-library/reverse-skill。
